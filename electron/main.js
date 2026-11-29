@@ -299,6 +299,13 @@ ipcMain.handle('assoc-settings', async () => { try { await shell.openExternal('m
 let inkProc = null, inkReady = false;
 const inkTell = m => { try { if (win && !win.isDestroyed()) win.webContents.send('ink-state', m); } catch (e) { } };
 function inkBuild() {
+  // the release build ships the helper ready-made next to this file; then nothing is built on this PC
+  const shipped = path.join(__dirname, 'InkOverlay.exe');
+  if (fs.existsSync(shipped)) {
+    for (const f of ['InkOverlay.exe', 'InkOverlay.stamp', 'InkOverlay.log']) { try { fs.unlinkSync(path.join(dataDir, f)); } catch (e) { } }   // a copy built here by an earlier version
+    return shipped;
+  }
+  // running from the source folder: build it once with the compiler that is part of Windows
   const src = path.join(__dirname, 'inkoverlay.cs'), exe = path.join(dataDir, 'InkOverlay.exe'), stamp = path.join(dataDir, 'InkOverlay.stamp');
   const st = fs.statSync(src), key = st.size + ':' + Math.round(st.mtimeMs);
   if (fs.existsSync(exe) && read(stamp) === key) return exe;

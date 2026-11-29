@@ -4,3 +4,4 @@ setup/runtime-*.zip
 InkNote Setup.exe
 electron.zip
 node_modules/
+electron/InkOverlay.exe
