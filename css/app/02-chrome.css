@@ -1,0 +1,172 @@
+/* Top row, tool panel, layers, PDF text layer, document bar, movable bars, PDF pages */
+/* ---------- one top row: logo, pages button, tabs, breadcrumb, save state ---------- */
+#tabs{min-height:38px;gap:2px;padding:0 8px 0 10px;-webkit-app-region:drag}
+#tabs button{-webkit-app-region:no-drag}
+#tabs .logo{background:var(--title);color:#fff;margin-right:4px;flex:none;font-size:12px}
+html[data-theme=light] #tabs .logo{background:var(--p)}
+#tabs #navToggle{color:var(--tx);width:32px;height:28px;padding:0;border-radius:6px;border-bottom:0;margin-right:4px}
+#tabs #navToggle:hover{background:var(--g2)}
+#tabs #crumb{flex:1;min-width:40px;margin:0 14px;color:var(--tx2);font-size:12px;opacity:1;text-align:center}
+#tabs #saveState{color:var(--tx2);margin-right:6px}
+html.native #tabs{padding-right:146px}
+::selection{background:color-mix(in srgb,var(--p) 38%,transparent)}
+html[data-theme=light] ::selection{background:color-mix(in srgb,var(--p) 22%,transparent)}
+#viewport[data-tool=laser]{cursor:none}
+
+/* ---------- tool panel: grip, drop zones, settings card ---------- */
+#dock .dh{display:block}
+#dock.drag{opacity:.92;pointer-events:none}#dock.drag .dh{pointer-events:auto}
+#dock .ab{font-size:11px;font-weight:600;letter-spacing:.02em}
+.dzone{position:absolute;top:8px;bottom:8px;width:56px;border:2px dashed var(--plb);border-radius:14px;background:color-mix(in srgb,var(--p) 8%,transparent);z-index:7;pointer-events:none;transition:background .12s,border-color .12s;animation:pop .15s}
+.dzone.l{left:8px}.dzone.r{right:8px}
+.dzone.hot{background:color-mix(in srgb,var(--p) 30%,transparent);border-color:var(--p)}
+.dpop{position:fixed;z-index:40;width:230px;background:var(--card);border:1px solid var(--g3);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px 12px;animation:pop .13s;display:flex;flex-direction:column;gap:8px}
+.dpop h4{margin:0;font-size:12.5px}
+.dpop label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--tx2)}
+.dpop .rng{display:flex;align-items:center;gap:8px}.dpop .rng input{flex:1;min-width:0}.dpop .rng output{width:46px;text-align:right;color:var(--tx)}
+.dpop select{height:26px;border:1px solid var(--g3);background:var(--input);color:var(--tx);border-radius:6px}
+.dpop .msw{display:flex;flex-wrap:wrap;gap:6px;padding:0}
+.dpop .msw button{width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.6);cursor:pointer;padding:0}
+.dpop .msw button.cur{outline:2px solid var(--p);outline-offset:2px}
+#focusBtn{position:absolute;left:8px;top:8px;z-index:6;width:26px;height:26px;border-radius:50%;border:1px solid var(--g3);background:var(--card);color:var(--tx);cursor:pointer;display:grid;place-items:center;padding:0;opacity:.75;transition:opacity .15s,transform .2s}
+#focusBtn:hover{opacity:1}#focusBtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#focusBtn.on{transform:rotate(180deg)}
+#ribbon{scrollbar-width:none}#ribbon::-webkit-scrollbar{display:none}
+@media (max-width:1500px){.rg{padding:0 6px}.rb{min-width:0}}
+@media (max-width:1400px){.rp .hint,.rp .tip{display:none}}
+
+/* ---------- round 7: panel on any side, pen menu, page multi-select ---------- */
+#vcol{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
+#dock.left,#dock.right{order:0}
+#dock.top{order:-1;border-bottom:1px solid var(--g2)}#dock.bottom{order:9;border-top:1px solid var(--g2)}
+#dock.hz{flex-direction:row;width:auto;height:46px;padding:0 8px;overflow-x:auto;overflow-y:hidden;justify-content:safe center;max-height:none;flex:none}
+#dock.hz hr{width:0;height:24px;border-top:0;border-left:1px solid var(--g3);margin:0 3px;flex:none}
+#dock.hz .dh{padding:0 4px}
+#dock.float.al{left:10px;top:44px}#dock.float.ar{right:10px;left:auto;top:12px}
+#dock.float.at{top:10px;left:0;right:0;margin:0 auto;width:fit-content;max-width:calc(100% - 100px)}
+#dock.float.ab{bottom:10px;top:auto;left:0;right:0;margin:0 auto;width:fit-content;max-width:calc(100% - 260px)}
+.dzone{top:auto;bottom:auto;width:auto}
+.dzone.zleft{left:6px;top:6px;bottom:6px;width:40px}.dzone.zright{right:6px;top:6px;bottom:6px;width:40px}
+.dzone.ztop{top:6px;left:54px;right:54px;height:40px}.dzone.zbottom{bottom:6px;left:54px;right:54px;height:40px}
+.dzone.zal,.dzone.zar,.dzone.zat,.dzone.zab{border-style:dotted;background:color-mix(in srgb,var(--p) 4%,transparent)}
+.dzone.zal{left:60px;top:60px;bottom:60px;width:44px}.dzone.zar{right:60px;top:60px;bottom:60px;width:44px}
+.dzone.zat{top:60px;left:114px;right:114px;height:44px}.dzone.zab{bottom:60px;left:114px;right:114px;height:44px}
+.dzone.hot{background:color-mix(in srgb,var(--p) 30%,transparent)}
+.dpop{width:244px}
+.dpop .pprev{width:216px;height:46px;border-radius:8px;border:1px solid var(--g2);align-self:center}
+.dpop input[type=color]{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer}
+#viewport[data-tool=fill]{cursor:crosshair}
+#tree .it.ms{background:var(--pl);box-shadow:inset 3px 0 0 var(--p)}
+#msbar{display:flex;gap:4px;align-items:center;padding:4px 8px 6px;font-size:11.5px;color:var(--tx2)}#msbar span{flex:1;white-space:nowrap}
+#msbar .tbtn{padding:2px 7px;font-size:11px}
+
+/* ---------- round 8: layers panel, quick shortcut card ---------- */
+#lyPanel{position:fixed;z-index:30;width:250px;background:var(--card);border:1px solid var(--g3);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;animation:pop .13s;user-select:none}
+#lyPanel[hidden]{display:none}
+#lyPanel .lyhead{display:flex;align-items:center;padding:8px 8px 6px 12px;cursor:grab;font-size:12.5px}#lyPanel .lyhead b{flex:1}
+#lyPanel .x{width:24px;height:24px;border:0;background:none;color:var(--tx2);border-radius:6px;cursor:pointer;font-size:16px}#lyPanel .x:hover{background:var(--g2)}
+#lyPanel .lylist{max-height:300px;overflow:auto;padding:0 6px;display:flex;flex-direction:column;gap:2px}
+.lyrow{display:flex;align-items:center;gap:2px;height:34px;padding:0 6px 0 2px;border-radius:8px;cursor:pointer;font-size:12.5px;border:1px solid transparent}
+.lyrow:hover{background:var(--g1)}.lyrow.on{background:var(--pl);border-color:var(--plb)}
+.lyrow.off .nm{opacity:.5}
+.lyrow button{width:26px;height:26px;border:0;background:none;color:var(--tx2);border-radius:6px;cursor:pointer;display:grid;place-items:center;padding:0;flex:none}
+.lyrow button:hover{background:var(--g2)}.lyrow button.on{color:var(--p)}
+.lyrow svg,.lyfoot svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lyrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}
+.lyrow small{color:var(--tx2);font-size:10.5px}
+.lyrow .ren{flex:1;min-width:0;height:24px;font:inherit;border:1px solid var(--p);border-radius:5px;background:var(--input);color:var(--tx);padding:0 5px}
+.lyrow.dzt{box-shadow:inset 0 2px 0 var(--p)}.lyrow.dzb{box-shadow:inset 0 -2px 0 var(--p)}
+#lyPanel .lyop{display:flex;align-items:center;gap:8px;padding:8px 12px 4px;font-size:11.5px;color:var(--tx2)}#lyPanel .lyop input{flex:1;min-width:0}#lyPanel .lyop output{width:36px;text-align:right;color:var(--tx)}
+#lyPanel .lyfoot{display:flex;gap:4px;padding:6px 8px 8px;border-top:1px solid var(--g2);margin-top:4px}
+.lyfoot button{flex:1;height:30px;border:1px solid var(--g3);background:var(--input);color:var(--tx);border-radius:7px;cursor:pointer;display:grid;place-items:center}.lyfoot button:hover{background:var(--g2)}
+.rb.on{background:var(--pl)}
+.qk{position:fixed;z-index:60;width:250px;background:var(--card);border:1px solid var(--g3);border-radius:12px;box-shadow:var(--shadow);padding:12px;animation:pop .13s}
+.qk h4{margin:0 0 8px;font-size:12.5px}.qk p{margin:8px 0;font-size:11.5px;color:var(--tx2)}
+.qk .qkey{height:38px;border:1.5px dashed var(--p);border-radius:8px;display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--tx)}
+.qk .row{display:flex;gap:6px}.qk .row .tbtn{flex:1}
+
+/* ---------- PDF text layer, selection bar, find ---------- */
+#pdfText{user-select:text;-webkit-user-select:text}
+#pdfText .pts{position:absolute;left:0;top:0;transform-origin:0 0;line-height:1}
+#pdfText span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text;pointer-events:none}
+#pdfText br{display:none}
+#viewport[data-tool=type] #pdfText span,#viewport[data-tool=text] #pdfText span{pointer-events:auto}
+#viewport[data-tool=text]{cursor:text}
+#pdfText ::selection{background:transparent;color:transparent}
+#pbar{position:fixed;z-index:45;display:flex;gap:2px;padding:4px;background:var(--card);border:1px solid var(--g3);border-radius:10px;box-shadow:var(--shadow);animation:pop .12s}
+#pbar[hidden]{display:none}
+#pbar button{border:0;background:none;color:var(--tx);font:inherit;font-size:12px;padding:5px 9px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
+#pbar button:hover{background:var(--g2)}#pbar .hlc{width:10px;height:10px;border-radius:3px;display:inline-block}
+#findBar{position:fixed;z-index:44;display:flex;align-items:center;gap:4px;padding:5px 6px 5px 8px;background:var(--card);border:1px solid var(--g3);border-radius:10px;box-shadow:var(--shadow);animation:pop .12s}
+#findBar[hidden]{display:none}
+#findBar input{width:220px;height:28px;border:1px solid var(--g3);border-radius:7px;background:var(--input);color:var(--tx);padding:0 8px;font:inherit;outline:none}
+#findBar input:focus{border-color:var(--p)}
+#findBar .fc{min-width:70px;font-size:11.5px;color:var(--tx2);text-align:center}
+#findBar button{width:28px;height:28px;border:0;background:none;color:var(--tx);border-radius:7px;cursor:pointer;font-size:14px}#findBar button:hover{background:var(--g2)}
+.plyr{position:absolute;inset:0}
+.psheet.clear{background:transparent}
+@media print{html.printclear,html.printclear body{background:transparent!important}}
+
+#viewport.penhov,#viewport.penhov *{cursor:none!important}
+/* ---------- document page bar and panel ---------- */
+#sheetNav{display:flex;align-items:center;gap:2px}
+#sheetNav[hidden]{display:none}
+#sheetNav button{height:28px;min-width:28px;border:0;background:none;color:var(--tx);border-radius:7px;cursor:pointer;font:inherit;font-size:15px;padding:0 6px}
+#sheetNav button:hover{background:var(--g2)}#sheetNav .num{font-size:12px;min-width:64px}#sheetNav .mk.on{color:#d13438}
+#docPanel{position:fixed;z-index:31;width:236px;background:var(--card);border:1px solid var(--g3);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;animation:pop .13s;overflow:hidden}
+#docPanel[hidden]{display:none}
+.dphead{display:flex;align-items:center;padding:8px 8px 4px 12px;font-size:12.5px}.dphead b{flex:1}
+.dphead .x{width:24px;height:24px;border:0;background:none;color:var(--tx2);border-radius:6px;cursor:pointer;font-size:16px}
+.dpgo{padding:2px 12px 8px;font-size:12px;color:var(--tx2);display:flex;align-items:center;gap:6px}
+.dpgo input{width:56px;height:26px;border:1px solid var(--g3);border-radius:6px;background:var(--input);color:var(--tx);padding:0 6px;font:inherit}
+.dptabs{display:flex;gap:2px;padding:0 8px 6px;border-bottom:1px solid var(--g2)}
+.dptabs button{flex:1;height:26px;border:0;background:none;color:var(--tx2);border-radius:6px;cursor:pointer;font:inherit;font-size:12px}
+.dptabs button.on{background:var(--pl);color:var(--tx)}
+.dpbody{overflow:auto;padding:6px;min-height:80px}
+.dpgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dpth{border:2px solid transparent;background:none;border-radius:8px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--tx2);font-size:11px;position:relative}
+.dpth .tb{width:100%;background:#fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.35);overflow:hidden}.dpth img{width:100%;height:100%;display:block}
+.dpth.on{border-color:var(--p)}.dpth:hover{background:var(--g1)}
+.dpth.marked::after{content:'';position:absolute;top:4px;right:10px;width:9px;height:13px;background:#d13438;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+.dpit{display:flex;width:100%;align-items:center;gap:6px;text-align:left;border:0;background:none;color:var(--tx);padding:7px 10px;border-radius:7px;cursor:pointer;font:inherit;font-size:12.5px}
+.dpit small{margin-left:auto;color:var(--tx2)}.dpit:hover{background:var(--g1)}.dpit.on{background:var(--pl)}.dpit:disabled{opacity:.5;cursor:default}
+.dpempty{font-size:12px;color:var(--tx2);padding:6px;margin:0}
+
+/* ---------- bars that can move and merge ---------- */
+.barbox{position:absolute;z-index:6;display:flex;align-items:center;gap:0;background:var(--card);border:1px solid var(--g3);border-radius:12px;box-shadow:var(--shadow);padding:2px}
+.barbox[data-at$=c]{transform:translateX(-50%)}
+.barbox:not(:has(.bar:not([hidden]))){display:none}
+.barbox .bar+.bar:not([hidden]){border-left:1px solid var(--g2);margin-left:2px;padding-left:2px}
+.bar[hidden]{display:none!important}
+.bar button{color:var(--tx);height:30px}
+.bgrip{width:12px;align-self:stretch;cursor:grab;opacity:.45;background:radial-gradient(circle,currentColor 1.1px,transparent 1.3px) 0 0/6px 6px;color:var(--tx2);margin:6px 2px;flex:none}
+.bgrip:hover{opacity:.9}
+.bar.dragging{position:fixed;z-index:80;background:var(--card);border:1px solid var(--p);border-radius:12px;box-shadow:var(--shadow);padding:2px;pointer-events:none}
+.bar.dragging .bgrip{pointer-events:auto}
+.bzone{position:fixed;z-index:79;height:44px;border:2px dashed var(--plb);border-radius:12px;background:color-mix(in srgb,var(--p) 8%,transparent);pointer-events:none;animation:pop .12s}
+.bzone.hot{background:color-mix(in srgb,var(--p) 30%,transparent);border-color:var(--p)}
+.bzone.dockz{border-radius:14px}
+#dock .bar.indock{flex-direction:column;align-items:center;gap:0;width:100%}
+#dock.hz .bar.indock{flex-direction:row;width:auto}
+#dock .bar.indock button{width:32px;min-width:0;padding:0;font-size:12px}
+#dock .bar.indock .bgrip{width:16px;height:10px;align-self:center;margin:2px}
+#dock .bar.indock #zoomLbl,#dock .bar.indock .num{font-size:10px;width:40px;height:22px}
+/* ---------- PDF pages & bookmarks pane ---------- */
+#docPane{position:relative;flex:none;width:260px;min-width:170px;display:flex;flex-direction:column;background:var(--g1);border-left:1px solid var(--g2);color:var(--tx);animation:fade .15s}
+#docPane.left{border-left:0;border-right:1px solid var(--g2)}
+#docPane[hidden]{display:none}
+.dprz{position:absolute;top:0;bottom:0;left:-3px;width:6px;cursor:col-resize;z-index:2}#docPane.left .dprz{left:auto;right:-3px}
+.dprz:hover{background:var(--p)}
+#docPane .dphead{display:flex;align-items:center;gap:4px;padding:8px 6px 6px 12px}
+#docPane .dphead b{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--tx2);font-weight:400}
+#docPane .dptabs{flex:1;display:flex;gap:2px;border:0;padding:0 0 0 6px}
+#docPane .dptabs button{height:26px;padding:0 10px;flex:none}
+#docPane .dphead>button{width:26px;height:26px;border:0;background:none;color:var(--tx2);border-radius:6px;cursor:pointer;font-size:15px}
+#docPane .dphead>button:hover{background:var(--g2);color:var(--tx)}
+#docPane .dpbody{flex:1;overflow:auto;padding:4px 8px 16px}
+#docPane .dpgrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+#docPane .dpgo{padding:4px 2px 10px}
+.bmbar{display:flex;flex-wrap:wrap;gap:4px;padding:2px 0 8px}.bmbar .tbtn{font-size:11.5px;padding:3px 8px}
+.bmrow small{color:var(--tx2);font-size:10.5px;padding-right:4px}
+.bmrow.on{font-weight:400}
+.zoombar button{border-radius:7px}

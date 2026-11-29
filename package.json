@@ -1,0 +1,8 @@
+{
+  "name": "inknote",
+  "productName": "InkNote",
+  "version": "4.8.0",
+  "description": "Notebook with an infinite vector ink canvas",
+  "main": "electron/main.js",
+  "updateRepo": "AimRAS/InkNote-App"
+}

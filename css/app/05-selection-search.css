@@ -1,0 +1,190 @@
+/* Movable items, selection button, comment threads, search (Ctrl+K), animations, title bar */
+/* ---------- Round 21: items that move between bars and the tool panel ---------- */
+.barbox{padding:3px;gap:0;border-radius:13px}
+.mbar{display:flex;align-items:center;gap:1px}
+.mbar>.bgrip{width:10px;margin:7px 3px 7px 2px;align-self:stretch}
+.mbar>[data-item]:not(.snapg),.mbar .snapg>button{height:32px;min-width:32px;padding:0 6px;border:0;background:none;border-radius:9px;display:grid;place-items:center;color:var(--tx);cursor:pointer;line-height:1;margin:0}
+.mbar>[data-item]:hover,.mbar .snapg>button:hover{background:var(--g2)}
+.mbar .bi.on{background:var(--pl);color:var(--p)}
+.mbar .bi svg{width:17px;height:17px}
+.mbar button:focus-visible,#dock button:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--p)}
+.snapg{display:flex;align-items:center;flex:none}
+.mbar .snapg>#snapBtn{border-radius:9px 3px 3px 9px;padding:0 4px 0 7px}
+.mbar .snapg>#snapMore{min-width:16px;width:16px;padding:0;border-radius:3px 9px 9px 3px}
+#snapBtn svg{width:17px;height:17px}
+#zoomLbl{font-variant-numeric:tabular-nums;font-size:12.5px;min-width:54px!important;text-align:center;letter-spacing:.01em}
+.mbar>.bi+#zoomLbl,.mbar>#zoomLbl+.bi{margin:0}
+#dock .snapg{flex-direction:column;gap:0}#dock.hz .snapg{flex-direction:row}
+#dock .snapg #snapMore{height:14px;width:36px}#dock.hz .snapg #snapMore{width:14px;height:34px}
+#dock #zoomLbl{font-size:10.5px;min-width:0!important;width:40px;padding:0}
+[data-item],#ribbon [data-cmd]{touch-action:none}
+.islot{display:block;flex:none;width:var(--w);height:var(--h);border-radius:9px;background:color-mix(in srgb,var(--p) 16%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--p) 55%,transparent);animation:slotIn .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes slotIn{from{transform:scale(.3);opacity:0}}
+.ighost{position:fixed!important;z-index:95;pointer-events:none;background:var(--card)!important;border:0!important;border-radius:10px;box-shadow:0 14px 30px rgba(0,0,0,.35),0 0 0 1.5px var(--p);display:flex!important;align-items:center;justify-content:center;transition:none!important;animation:none!important;margin:0!important;color:var(--tx)!important;padding:0 4px;transform-origin:center}
+.ighost svg{width:17px;height:17px}.ighost span:not(:first-child){display:none}
+.itip{position:fixed;z-index:96;pointer-events:none;background:var(--tx);color:var(--card);font-size:11px;padding:3px 8px;border-radius:6px;white-space:nowrap;animation:fade .12s}
+.izone{display:grid;place-items:center;font-size:11px;color:var(--tx2);height:40px}
+.izone.hot{color:var(--tx)}
+body.idrag,body.idrag *{cursor:grabbing!important}
+body.idrag #itemStash{display:none}
+#ribbon [data-cmd]{cursor:pointer}
+
+/* ---------- Round 21: the button beside a selection, and comment threads on the page ---------- */
+#clchip{padding:0;gap:0;overflow:hidden}
+#clchip button{display:flex;align-items:center;gap:6px;height:100%;border:0;background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer;padding:0 10px 0 9px}
+#clchip button:hover{background:color-mix(in srgb,#d97757 12%,transparent)}
+#clchip .chC{padding:0 9px 0 8px;color:var(--tx2)}#clchip .chC:hover{color:var(--tx);background:var(--g2)}
+#clchip .chC svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+#clchip .chSep{width:1px;align-self:stretch;margin:6px 0;background:var(--g2)}
+#cthread{position:fixed;z-index:72;width:340px;max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--g3);border-radius:14px;box-shadow:0 16px 44px rgba(0,0,0,.3),0 2px 6px rgba(0,0,0,.12);padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px;transform-origin:0 0;user-select:text}
+#cthread.ai{border-color:color-mix(in srgb,#d97757 40%,var(--g2))}
+#cthread.in{animation:ctIn .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes ctIn{from{opacity:0;transform:scale(.55) translateY(-6px)}to{opacity:1;transform:none}}
+.ct-head{display:flex;align-items:center;gap:6px;min-width:0}
+.ct-head .cldot{width:9px;height:9px;flex:none;animation:none}
+.ct-ic svg,.ct-seg svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;vertical-align:-2px}
+.ct-ic{color:var(--tx2);display:grid}
+.ct-what{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--tx2);font-size:12px}
+.ct-b{flex:none;width:26px;height:26px;border:0;background:none;color:var(--tx2);border-radius:7px;cursor:pointer;display:grid;place-items:center;padding:0}
+.ct-b:hover{background:var(--g2);color:var(--tx)}.ct-b svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ct-seg{display:flex;flex:none;background:var(--g1);border:1px solid var(--g2);border-radius:9px;padding:2px;gap:2px}
+.ct-seg button{display:flex;align-items:center;gap:5px;border:0;background:none;color:var(--tx2);font:inherit;font-size:12px;padding:3px 9px;border-radius:7px;cursor:pointer}
+.ct-seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.ct-seg .cldot{width:7px;height:7px;animation:none}
+.ct-list{display:flex;flex-direction:column;gap:10px;max-height:min(320px,50vh);overflow:auto;padding:2px 2px 2px 0}
+.ct-msg{display:flex;flex-direction:column;gap:3px;animation:rowIn .2s cubic-bezier(.2,.8,.2,1)}
+.ct-who{display:flex;align-items:center;gap:6px;font-size:12px}.ct-who i{width:9px;height:9px;border-radius:50%;flex:none}
+.ct-who span{color:var(--tx2);font-size:11px}
+.ct-tx{line-height:1.5;font-size:12.8px;padding-left:15px;overflow-wrap:anywhere}
+.ct-tx pre{white-space:pre-wrap;background:var(--g1);border-radius:6px;padding:6px;margin:4px 0;font-size:11.5px}
+.ct-msg.ai+.ct-msg:not(.ai),.ct-msg:not(.ai)+.ct-msg.ai{border-top:1px solid var(--g2);padding-top:9px}
+.ct-steps{padding-left:15px;font-size:11.5px;color:var(--tx2)}.ct-steps summary{cursor:pointer;list-style:none}.ct-steps summary::before{content:'▸ '}.ct-steps[open] summary::before{content:'▾ '}
+.ct-step{display:flex;align-items:center;gap:7px;color:var(--tx2);font-size:12px;padding-left:15px}
+.ct-step i.spin{width:11px;height:11px;border-radius:50%;border:2px solid color-mix(in srgb,#d97757 30%,transparent);border-top-color:#d97757;animation:clspin .8s linear infinite;flex:none}
+.ct-q{display:flex;flex-wrap:wrap;gap:5px}.ct-q button{border:1px solid var(--g2);background:none;color:var(--tx);border-radius:14px;padding:3px 9px;font:inherit;font-size:11.5px;cursor:pointer}.ct-q button:hover{border-color:#d97757;background:color-mix(in srgb,#d97757 8%,transparent)}
+.ct-in{display:flex;align-items:flex-end;gap:6px;border:1px solid var(--g2);border-radius:10px;padding:4px 4px 4px 9px;background:var(--input)}
+.ct-in:focus-within{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent)}
+#cthread.ai .ct-in:focus-within{border-color:#d97757;box-shadow:0 0 0 3px color-mix(in srgb,#d97757 18%,transparent)}
+.ct-in textarea{flex:1;border:0;background:none;resize:none;outline:0;color:var(--tx);font:inherit;font-size:13px;line-height:1.45;padding:3px 0;max-height:140px}
+#cthread .clsend{width:28px;height:28px}#cthread .clsend.plain{background:var(--p);color:var(--card)}
+#cthread.working .clsend svg{fill:currentColor;stroke:none}
+.ct-foot{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}.ct-foot button{border:0;background:none;color:var(--tx2);font:inherit;font-size:11.5px;padding:3px 7px;border-radius:6px;cursor:pointer}.ct-foot button:hover{background:var(--g2);color:var(--tx)}
+#cthl{position:fixed;z-index:4;pointer-events:none;border:1.5px dashed color-mix(in srgb,var(--p) 70%,transparent);border-radius:8px;background:color-mix(in srgb,var(--p) 5%,transparent);animation:fade .15s}
+.cpin{background:var(--pc,var(--ac,#e0a800))}
+.cpin.on-items{width:26px;height:26px;border-radius:13px 13px 13px 3px}
+.cpin b{position:absolute;right:-7px;top:-7px;min-width:16px;height:16px;border-radius:8px;background:var(--card);color:var(--tx);font-size:10px;line-height:16px;text-align:center;padding:0 3px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.cpin:hover{transform-origin:0 100%;filter:brightness(1.1)}
+
+/* ---------- Round 21: search everything (Ctrl+K) ---------- */
+#qsBtn{display:flex;align-items:center;gap:7px;height:26px;min-width:220px;margin:0 6px;padding:0 6px 0 9px!important;border:1px solid var(--g2)!important;border-radius:8px!important;background:var(--g1)!important;color:var(--tx2);font-size:12px;cursor:pointer;-webkit-app-region:no-drag}
+#qsBtn:hover{border-color:var(--g3)!important;color:var(--tx)}
+#qsBtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#qsBtn span{flex:1;text-align:left}#qsBtn kbd,.qs kbd{font:inherit;font-size:10.5px;border:1px solid var(--g3);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--tx2);background:var(--card)}
+@media (max-width:1100px){#qsBtn{min-width:0}#qsBtn span,#qsBtn kbd{display:none}}
+.qs{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.28);display:flex;justify-content:center;align-items:flex-start;padding-top:10vh;animation:fade .12s}
+.qscard{width:620px;max-width:calc(100vw - 32px);max-height:72vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--g3);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.4);overflow:hidden;animation:qsIn .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes qsIn{from{opacity:0;transform:translateY(-10px) scale(.98)}}
+.qs.out-dlg .qscard{animation:outF .14s forwards}
+.qsin{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--g2)}
+.qsin svg{width:18px;height:18px;fill:none;stroke:var(--tx2);stroke-width:1.7;stroke-linecap:round;flex:none}
+.qsin input{flex:1;border:0;background:none;outline:0;font-size:15px;color:var(--tx)}
+.qslist{overflow:auto;padding:6px;flex:1;min-height:60px}
+.qsh{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);padding:10px 10px 4px}
+.qsrow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:9px;cursor:pointer;animation:rowIn .18s cubic-bezier(.2,.8,.2,1) backwards}
+.qsrow.on{background:var(--pl)}
+.qsic{width:28px;height:28px;flex:none;border-radius:8px;background:var(--g1);display:grid;place-items:center;color:var(--tx2)}
+.qsrow.on .qsic{background:var(--card);color:var(--p)}
+.qsic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.qsic .ab{font-size:10px;font-weight:700}
+.qsic i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.6)}
+.qsn{flex:1;min-width:0;display:flex;flex-direction:column}
+.qsn b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qsn small{color:var(--tx2);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qsn mark{background:none;color:var(--p);font-weight:700}
+.qson{color:var(--p);font-size:12px}
+.qsk{cursor:pointer;white-space:nowrap}.qsk:hover{border-color:var(--p)!important;color:var(--tx)!important}
+.qsnone{padding:24px;text-align:center;color:var(--tx2)}
+.qsfoot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:8px 14px;border-top:1px solid var(--g2);font-size:11px;color:var(--tx2)}
+.qsfoot kbd{margin-right:3px}
+.qsflash{position:fixed;z-index:60;pointer-events:none;border:2px solid var(--p);border-radius:10px;animation:qsflash 1.3s ease-out forwards}
+@keyframes qsflash{0%{opacity:0;transform:scale(1.15)}20%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+
+/* ---------- Round 21: animations — lively (springy, playful), calm (short), off ---------- */
+@keyframes spring{0%{opacity:0;transform:scale(.88) translateY(-4px)}60%{opacity:1;transform:scale(1.025)}100%{transform:none}}
+@keyframes springUp{0%{opacity:0;transform:translateY(14px) scale(.94)}60%{opacity:1;transform:translateY(-2px) scale(1.01)}100%{transform:none}}
+@keyframes itemIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@keyframes rgIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+@keyframes popOn{0%{transform:scale(.86)}55%{transform:scale(1.1)}100%{transform:none}}
+@keyframes pinIn{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.15)}100%{transform:none}}
+@keyframes pgIn{from{opacity:.25;filter:blur(1.5px)}to{opacity:1;filter:none}}
+.motion-lively .menu{animation:spring .28s cubic-bezier(.34,1.56,.64,1);transform-origin:0 0}
+.motion-lively .menu>*{animation:itemIn .2s cubic-bezier(.2,.8,.2,1) backwards}
+.motion-lively .menu>:nth-child(2){animation-delay:15ms}.motion-lively .menu>:nth-child(3){animation-delay:30ms}.motion-lively .menu>:nth-child(4){animation-delay:45ms}.motion-lively .menu>:nth-child(5){animation-delay:60ms}.motion-lively .menu>:nth-child(6){animation-delay:75ms}.motion-lively .menu>:nth-child(7){animation-delay:90ms}.motion-lively .menu>:nth-child(n+8){animation-delay:105ms}
+.motion-lively .dpop,.motion-lively .qk{animation:spring .3s cubic-bezier(.34,1.56,.64,1)}
+.motion-lively .dlg .dcard{animation:springUp .34s cubic-bezier(.34,1.56,.64,1)}
+.motion-lively .qscard{animation:spring .3s cubic-bezier(.34,1.4,.64,1)}
+.motion-lively #toast:not([hidden]){animation:springUp .34s cubic-bezier(.34,1.56,.64,1)}
+.motion-lively #clchip.in{animation:spring .3s cubic-bezier(.34,1.56,.64,1)}
+.motion-lively #cthread.in{animation:ctIn .32s cubic-bezier(.34,1.45,.64,1)}
+.motion-lively .rp:not([hidden])>.rg{animation:rgIn .22s cubic-bezier(.2,.8,.2,1) backwards}
+.motion-lively .rp>.rg:nth-child(2){animation-delay:20ms}.motion-lively .rp>.rg:nth-child(3){animation-delay:40ms}.motion-lively .rp>.rg:nth-child(4){animation-delay:60ms}.motion-lively .rp>.rg:nth-child(5){animation-delay:80ms}.motion-lively .rp>.rg:nth-child(n+6){animation-delay:100ms}
+.motion-lively #dock button,.motion-lively .mbar>[data-item],.motion-lively .rb{transition:background-color .15s,transform .18s cubic-bezier(.34,1.56,.64,1),color .15s}
+.motion-lively #dock button:hover,.motion-lively .mbar .bi:hover,.motion-lively .rb:hover{transform:translateY(-1px) scale(1.06)}
+.motion-lively #dock button:active,.motion-lively .mbar>[data-item]:active,.motion-lively .rb:active{transform:scale(.9)}
+.motion-lively #dock button.on,.motion-lively .mbar .bi.on{animation:popOn .32s cubic-bezier(.34,1.56,.64,1)}
+.motion-lively .cpin{animation:pinIn .38s cubic-bezier(.34,1.56,.64,1) backwards}
+.motion-lively #viewport.pgin #layers,.motion-lively #viewport.pgin canvas{animation:pgIn .3s ease-out}
+.motion-lively #tabs button[data-tab]{transition:background-color .15s,border-color .25s,color .2s}
+.motion-lively .barbox{animation:spring .3s cubic-bezier(.34,1.56,.64,1)}
+.motion-lively .ct-msg{animation:springUp .3s cubic-bezier(.34,1.4,.64,1)}
+body.motion-off *,body.motion-off *::before,body.motion-off *::after{animation:none!important;transition:none!important}
+
+/* Round 22: hover preview of comments, smaller kind switch in a thread, quotes */
+#cthov{position:fixed;z-index:57;width:260px;background:var(--card);border:1px solid var(--g3);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.28);padding:8px 10px;font-size:12px;pointer-events:none;display:flex;flex-direction:column;gap:5px}
+#cthov.in{animation:spring .22s cubic-bezier(.34,1.4,.64,1)}
+.hv-m{line-height:1.4;overflow-wrap:anywhere}.hv-m i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}.hv-m b{font-weight:600}
+.hv-more,.hv-foot{color:var(--tx2);font-size:10.5px}
+.ct-seg.sm button{padding:3px 7px}
+.ct-quote{margin:1px 0 2px 15px;padding:1px 0 1px 8px;border-left:2px solid var(--g3);color:var(--tx2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qk{z-index:140}
+.qsk.wait{border-color:var(--p)!important;color:var(--p)!important}
+
+/* ---------- Round 23: window buttons, a title bar that belongs to the page, and the toolbar as panes ---------- */
+#wbtns{display:flex;gap:8px;align-items:center;padding:0 10px 0 4px;-webkit-app-region:no-drag;flex:none}
+#wbtns button{width:13px!important;height:13px;border-radius:50%!important;border:0!important;padding:0!important;display:grid;place-items:center;cursor:pointer;-webkit-app-region:no-drag}
+#wbtns [data-w=close]{background:#ff5f57!important}#wbtns [data-w=min]{background:#febc2e!important}#wbtns [data-w=max]{background:#28c840!important}
+#wbtns svg{width:9px;height:9px;fill:none;stroke:rgba(0,0,0,.55);stroke-width:1.4;stroke-linecap:round;opacity:0;transition:opacity .12s}
+#wbtns [data-w=max] svg{fill:rgba(0,0,0,.55);stroke:none}
+#wbtns:hover svg{opacity:1}
+body.winblur #wbtns:not(:hover) button{background:var(--g3)!important}
+#wbtnsR{display:flex;align-self:stretch;margin-right:-8px;-webkit-app-region:no-drag;flex:none}
+#wbtnsR button{width:46px!important;height:100%;border:0!important;border-radius:0!important;background:none;color:var(--tx);display:grid;place-items:center;padding:0!important;cursor:pointer}
+#wbtnsR button:hover{background:var(--g2)!important}#wbtnsR .wx:hover{background:#c42b1c!important;color:#fff}
+#wbtnsR svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1}
+#wbtns[hidden],#wbtnsR[hidden]{display:none!important}
+#tabs .logo{-webkit-app-region:no-drag}
+
+/* side panes mode: no ribbon, a quiet top bar the same colour as the sides, and the page as a rounded card */
+body.rbpanes #ribbon,body.rbpanes #tabs button[data-tab],body.rbpanes #tabs .logo{display:none!important}
+body.rbpanes #tabs{min-height:44px;padding:0 12px 0 12px;background:var(--chrome);border-bottom:0!important}
+body.rbpanes #crumb{flex:0 1 auto;max-width:44%;margin:0 0 0 6px;padding:4px 12px;border:1px solid var(--g2);border-radius:999px;background:var(--g1);color:var(--tx2);font-size:12px;text-align:left;-webkit-app-region:no-drag}
+body.rbpanes #crumb+#qsBtn{margin-left:auto}
+body.rbpanes #main{padding:0 8px 8px 8px;background:var(--chrome);gap:0}
+body.rbpanes #vcol{margin:0 4px}
+body.rbpanes.winmax #main{padding-bottom:6px}
+body.rbpanes .pside{background:var(--chrome)}
+body.rbpanes .pside.has{border:0!important}
+body.rbpanes .ptabs{background:var(--chrome);padding:6px 4px}
+body.rbpanes .pane.docked{background:var(--chrome)}
+body.rbpanes .ptab{border-color:var(--g2);background:var(--g1);border-radius:10px}
+body.rbpanes #tabs #crumb{flex:0 1 auto;margin:0 0 0 6px;text-align:left}
+
+/* ---------- Round 24: the page card without clipping (some graphics chips draw a clipped canvas black) ---------- */
+.vcorner{position:absolute;width:14px;height:14px;z-index:9;pointer-events:none;display:none}
+body.rbpanes .vcorner{display:block}
+.vcorner.tl{left:0;top:0;background:radial-gradient(circle at 100% 100%,transparent 13.5px,var(--g2) 13.5px,var(--g2) 14.5px,var(--chrome) 14.5px)}
+.vcorner.tr{right:0;top:0;background:radial-gradient(circle at 0 100%,transparent 13.5px,var(--g2) 13.5px,var(--g2) 14.5px,var(--chrome) 14.5px)}
+.vcorner.bl{left:0;bottom:0;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--g2) 13.5px,var(--g2) 14.5px,var(--chrome) 14.5px)}
+.vcorner.br{right:0;bottom:0;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--g2) 13.5px,var(--g2) 14.5px,var(--chrome) 14.5px)}
+body.rbpanes #vcol::after{content:'';position:absolute;inset:0;border:1px solid var(--g2);border-radius:14px;pointer-events:none;z-index:8}
+
+body.wbright #tabs{padding-right:0!important}#wbtnsR{margin:0 0 0 8px}
+#wbtnsR button{width:46px!important;min-height:38px}

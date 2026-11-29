@@ -1,0 +1,175 @@
+/* Properties pane in the style of Figma's right panel: sections, number fields you drag by their icon, icon button rows */
+#ctxPane.fg{padding:0 0 18px;font-size:11.5px;color:var(--tx);--fgbg:color-mix(in srgb,var(--tx) 7%,transparent);--fgbd:color-mix(in srgb,var(--tx) 10%,transparent);--fgon:color-mix(in srgb,var(--tx) 16%,transparent);user-select:none}
+.fg .fgtop{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 10px 16px;border-bottom:1px solid var(--g2)}
+.fg .fgtt{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fg .fghr{display:flex;align-items:center;gap:2px}
+.fg .fgs{padding:12px 12px 14px 16px;border-bottom:1px solid var(--g2)}
+.fg .fgh{display:flex;align-items:center;justify-content:space-between;min-height:24px;margin-bottom:4px}
+.fg .fght{font-size:12.5px;font-weight:600}
+.fg .fgl{color:var(--tx2);font-size:11px;margin:8px 0 5px}
+.fg .fgrow>.fgl{margin:6px 0 -1px}
+.fg .fgrow{display:grid;grid-template-columns:1fr 1fr 26px;gap:8px;align-items:center;margin-bottom:6px}
+.fg .fgfull{display:grid;grid-template-columns:1fr 26px;gap:8px;margin-bottom:6px}
+.fg .fgfull>:only-child{grid-column:1/2}
+.fg .fgnote{color:var(--tx2);font-size:11px;padding:6px 0}
+.fg .fgsvg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.fg .fgsvg .f,.fgmenu .fgsvg .f{fill:currentColor;stroke:none}
+.fg .fgsvg .bg{fill:var(--g1)}
+/* number field */
+.fg .fgf{display:flex;align-items:center;height:30px;border-radius:6px;background:var(--fgbg);border:1px solid transparent;min-width:0;transition:border-color .12s}
+.fg .fgf:hover{border-color:var(--fgbd)}
+.fg .fgf:focus-within,.fg .fgf.scrub{border-color:var(--p)}
+.fg .fgf.off{opacity:.45}
+.fg .fgi{flex:none;width:28px;height:100%;display:flex;align-items:center;justify-content:center;color:var(--tx2);cursor:ew-resize;touch-action:none}
+.fg .fgi b{font-weight:500;font-size:11.5px}
+.fg .fgi.none{width:9px;cursor:text}
+.fg .fgf.off .fgi{cursor:default}
+.fg .fgi:hover{color:var(--tx)}
+.fg .fgf input{flex:1;min-width:0;width:100%;height:100%;border:0;outline:0;background:none;color:var(--tx);font:inherit;font-size:12px;padding:0 6px 0 0;font-variant-numeric:tabular-nums}
+.fg .fgf.mixed input{color:var(--tx2)}
+.fg .fgu{color:var(--tx2);padding-right:8px;font-size:11.5px}
+body.fgscrub,body.fgscrub *{cursor:ew-resize!important}
+/* icon button rows: one rounded box, square inner edges */
+.fg .fgg{display:flex;height:30px;border-radius:6px;background:var(--fgbg);overflow:hidden}
+.fg .fgg button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--tx);padding:0;cursor:pointer;border-radius:0;transition:background-color .12s}
+.fg .fgg button+button{box-shadow:-1px 0 0 var(--g1)}
+.fg .fgg button:hover{background:var(--fgbd)}
+.fg .fgg button.on{background:var(--fgon);box-shadow:inset 0 0 0 1px var(--fgbd)}
+.fg .fgib{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--tx);padding:0;cursor:pointer;transition:background-color .12s}
+.fg .fgib:hover{background:var(--fgbg)}
+.fg .fgib.on{background:var(--fgon)}
+/* drop-down field */
+.fg .fgdd{display:flex;align-items:center;gap:6px;height:30px;width:100%;min-width:0;padding:0 6px 0 9px;border:1px solid var(--fgbd);border-radius:6px;background:none;color:var(--tx);font:inherit;font-size:12px;cursor:pointer;text-align:left}
+.fg .fgdd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fg .fgdd:hover{background:var(--fgbg)}
+.fg .fgdd.off{opacity:.45;pointer-events:none}
+.fg .fgszw{display:flex;min-width:0}
+.fg .fgszw .fgf{flex:1;border-radius:6px 0 0 6px}
+.fg .fgszb{width:26px;flex:none;border:0;border-radius:0 6px 6px 0;background:var(--fgbg);color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:-1px 0 0 var(--g1)}
+.fg .fgszb:hover{background:var(--fgbd)}
+.fg .fgtext{height:30px;width:100%;box-sizing:border-box;border:1px solid transparent;border-radius:6px;background:var(--fgbg);color:var(--tx);font:inherit;font-size:12px;padding:0 9px;outline:0}
+.fg .fgtext:focus{border-color:var(--p)}
+/* colour row: swatch | hex | % then eye and minus */
+.fg .fgcr{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.fg .fgcr.hid .fgcc,.fg .fgcr.hid .fgeb{opacity:.45}
+.fg .fgcc{flex:1;min-width:0;display:flex;align-items:center;height:30px;border-radius:6px;background:var(--fgbg);border:1px solid transparent}
+.fg .fgcc:focus-within{border-color:var(--p)}
+.fg .fgsw{flex:none;width:18px;height:18px;margin:0 7px 0 7px;border-radius:4px;border:1px solid var(--fgbd);padding:0;cursor:pointer;background:linear-gradient(var(--c),var(--c)),repeating-conic-gradient(#bbb 0 25%,#fff 0 50%) 0 0/8px 8px}
+.fg .fgsw.mixed{background:repeating-linear-gradient(135deg,var(--g3) 0 3px,transparent 3px 6px)}
+.fg .fghex,.fg .fgpct{border:0;outline:0;background:none;color:var(--tx);font:inherit;font-size:12px;min-width:0}
+.fg .fghex{flex:1}
+.fg .fgpct{width:34px;flex:none;text-align:right;padding-right:2px}
+.fg .fgsep{flex:none;width:1px;align-self:stretch;background:var(--g1);margin:0 6px 0 4px}
+.fg .fgcorners{margin-top:2px}
+.fg .fgsdet{margin-top:4px}
+.fg .fgerow .fgeb{flex:1;border-color:transparent;background:var(--fgbg)}
+.fg .fgerow .fgeb:hover{background:var(--fgbd)}
+.fg .fgedet{padding:2px 0 8px 0}
+.fg .fgefx:empty{display:none}
+/* menus and the colour picker */
+.fgmenu{max-width:300px;overflow-y:auto}
+.fgmenu .selopt{display:flex;align-items:center;gap:8px}
+.fgmenu .selopt .fgsvg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.fgmenu .fgck{width:16px;height:16px;flex:none;display:flex}
+.fgmenu .fgmsep{height:1px;background:var(--g2);margin:4px 6px}
+.fgmenu .fgms{flex:none;box-sizing:border-box;height:30px;margin:0 0 4px;padding:0 9px;border:1px solid var(--g3);border-radius:8px;background:none;color:var(--tx);font:inherit;outline:0}
+.fgmenu .fgms:focus{border-color:var(--p)}
+.fgmenu.fgfonts .selopt span{font-size:14px}
+.fgpick{width:240px;padding:12px;gap:10px}
+.fgpick .fgsv{position:relative;height:150px;border-radius:8px;cursor:crosshair;touch-action:none}
+.fgpick .fgsv i,.fgpick .fgbar i{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+.fgpick .fgbar{position:relative;height:12px;border-radius:6px;cursor:pointer;touch-action:none}
+.fgpick .fgbar i{top:50%}
+.fgpick .fghue{background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.fgpick .fgal{background:repeating-conic-gradient(#bbb 0 25%,#fff 0 50%) 0 0/8px 8px}
+.fgpick .fgal b{position:absolute;inset:0;border-radius:6px}
+.fgpick .fgpr{display:flex;align-items:center;gap:6px;height:30px;border-radius:6px;background:color-mix(in srgb,var(--tx) 7%,transparent);padding:0 8px;font-size:12px;color:var(--tx2)}
+.fgpick .fgpr input{border:0;outline:0;background:none;color:var(--tx);font:inherit;min-width:0}
+.fgpick .fghx{flex:1;text-transform:uppercase}
+.fgpick .fgpa{width:30px;text-align:right}
+.fgpick .fgsw2{width:16px;height:16px;border-radius:4px;border:1px solid var(--g3);flex:none}
+.fgpick .fgpl,.fgpick .fgpl2{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.fgpick .fgpl button,.fgpick .fgpl2 button{aspect-ratio:1;border-radius:5px;border:1px solid var(--g3);padding:0;cursor:pointer;transition:scale .12s}
+.fgpick .fgpl button:hover,.fgpick .fgpl2 button:hover{scale:1.12}
+.fgpick .fgl{color:var(--tx2);font-size:11px;margin:0 0 -4px}
+/* text boxes: paragraph spacing set in the pane */
+.obj.text>.body.fgps p{margin:0 0 var(--ps,0)}
+/* Rulers (Shift+R) */
+#rulers{position:absolute;inset:0;pointer-events:none;z-index:38;--rs:20px}
+#viewport #rulers canvas{position:absolute;pointer-events:auto;background:var(--g1);cursor:default}
+#viewport #rulers .rtop{left:var(--rs);top:0;box-shadow:0 1px 0 var(--g2);cursor:row-resize}
+#viewport #rulers .rleft{left:0;top:var(--rs);box-shadow:1px 0 0 var(--g2);cursor:col-resize}
+#rulers .rcorner{position:absolute;left:0;top:0;width:var(--rs);height:var(--rs);background:var(--g1);pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx2);box-shadow:1px 1px 0 var(--g2);transition:color .15s}
+#rulers .rcorner:hover{color:var(--tx)}
+#rulers .rcorner svg{width:72%;height:72%;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round}
+#rulers.see canvas,#rulers.see .rcorner{background:color-mix(in srgb,var(--g1) 70%,transparent)!important;backdrop-filter:blur(6px)}
+body.rcol,body.rcol *{cursor:col-resize!important}
+body.rrow,body.rrow *{cursor:row-resize!important}
+.rulask{width:210px}
+.rulask .row{display:flex;align-items:center;gap:8px}
+.rulask input{flex:1;min-width:0;height:30px;box-sizing:border-box;padding:0 9px;border:1px solid var(--g3);border-radius:8px;background:none;color:var(--tx);font:inherit;outline:0}
+.rulask input:focus{border-color:var(--p)}
+.rulask span{color:var(--tx2)}
+.rulpop .tbtn{align-self:flex-start}
+.rulmenu{min-width:180px}
+
+/* ---------- panes that slide out from a tab: a smooth glide in ---------- */
+
+/* ---------- temporary panes (Properties): shown only while something is selected ---------- */
+@keyframes tempTabIn{0%{opacity:0;transform:translateX(-8px) scale(.85)}60%{opacity:1}100%{opacity:1;transform:none}}
+.ptab.temp{margin-top:9px;color:var(--p)!important;background:color-mix(in srgb,var(--p) 12%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p) 30%,transparent);animation:tempTabIn .34s var(--spring)}
+.ptab.temp::after{content:'';position:absolute;left:22%;right:22%;top:-6px;height:1px;background:var(--g3);pointer-events:none}
+.ptab.temp:hover{background:color-mix(in srgb,var(--p) 20%,transparent)!important;color:var(--p)!important}
+.ptab.temp.on{background:color-mix(in srgb,var(--p) 26%,transparent)!important;color:var(--tx)!important}
+.ptab.temp span{font-weight:600}
+
+/* ---------- panes read as cards you can pick up and move ---------- */
+.pane .phead{position:relative;padding-top:14px}
+.pane .phead::before{content:'';position:absolute;top:5px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--g3);opacity:.9;transition:background-color .15s,width .2s var(--ease),margin-left .2s var(--ease)}
+.pane .phead:hover::before{background:var(--tx2);width:48px;margin-left:-24px}
+.pane.drag .phead::before{background:var(--p);width:48px;margin-left:-24px}
+.pane .phead:hover{background:color-mix(in srgb,var(--tx) 4%,transparent)}
+
+/* the outgoing card while it morphs into the next one, and the incoming card while it does */
+
+
+/* ---------- slid-out panes: one shared card behind them that glides from pane to pane ---------- */
+.pane.float.peek{background:transparent!important;border-color:transparent!important;box-shadow:none!important;border-radius:14px!important;animation:none!important;z-index:33}
+.pane.float.peek.pswitched .pbody>*,.pane.float.peek.pswitched .rbwrap .rg{animation:none!important}
+.pane.pmorph,.pane.pmorph *{animation:none!important;transition:none!important}
+.pane.pmorph{background:transparent!important;border-color:transparent!important;box-shadow:none!important;overflow:hidden}
+#peekShell{position:fixed;z-index:32;pointer-events:none;box-sizing:border-box;border-radius:14px;background:var(--card);border:1px solid var(--g3);box-shadow:0 14px 38px rgba(0,0,0,.42);will-change:left,top,width,height,transform,opacity;transition:border-color .2s,box-shadow .2s}
+#peekShell[hidden]{display:none}
+#peekShell.temp{border-color:color-mix(in srgb,var(--p) 45%,var(--g3));background:linear-gradient(180deg,color-mix(in srgb,var(--p) 9%,var(--card)) 0,var(--card) 140px);box-shadow:0 14px 38px rgba(0,0,0,.42),0 0 26px color-mix(in srgb,var(--p) 16%,transparent)}
+.pane.float.peek.temp .phead::before{background:color-mix(in srgb,var(--p) 55%,var(--g3))}
+.pane.float.peek.temp .phead:hover::before{background:var(--p)}
+
+/* the rulers belong to the page: they stay under every pane that floats over it */
+#viewport{isolation:isolate}
+
+/* ---------- a newer version is ready ---------- */
+@keyframes updIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.updcard{position:fixed;right:18px;bottom:18px;z-index:60;width:340px;background:var(--card);color:var(--tx);border:1px solid color-mix(in srgb,var(--p) 35%,var(--g3));border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.38),0 0 30px color-mix(in srgb,var(--p) 14%,transparent);padding:14px 14px 12px;animation:updIn .32s var(--ease,cubic-bezier(.2,.8,.2,1));font-size:13px}
+.updcard.out{opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s}
+.updcard .uhead{display:flex;align-items:center;gap:12px}
+.updcard .ulogo{width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#9a3fd6,#5c1385);box-shadow:0 4px 14px color-mix(in srgb,var(--p) 35%,transparent)}
+.updcard .ulogo svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.updcard .utxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.updcard .utxt b{font-size:14px;font-weight:600}
+.updcard .utxt span{color:var(--tx2);font-size:12px}
+.updcard .ux{width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--tx2);font-size:18px;cursor:pointer;align-self:flex-start}
+.updcard .ux:hover{background:var(--g2);color:var(--tx)}
+.updcard .unotes{margin:12px 0 2px;padding:10px 12px;border-radius:10px;background:var(--g1);color:var(--tx2);max-height:180px;overflow:auto;line-height:1.5}
+.updcard .unotes p{margin:0 0 6px}.updcard .unotes ul{margin:0 0 6px;padding-left:18px}.updcard .unotes b{color:var(--tx)}
+.updcard .ubtns{display:flex;align-items:center;gap:8px;margin-top:12px}
+.updcard .usp{flex:1}
+.updcard .ulink{border:0;background:none;color:var(--p);cursor:pointer;font:inherit;padding:4px 2px}
+.updcard .ulink:hover{text-decoration:underline}
+.updcard .tbtn{height:32px;padding:0 14px;border-radius:10px}
+.updcard .upri{background:var(--p);border-color:var(--p);color:#fff;font-weight:600}
+html[data-theme=dark] .updcard .upri{color:#1c1b1a}
+.updcard .upri:hover{filter:brightness(1.08)}
+.updcard .ubar{height:6px;border-radius:3px;background:var(--g2);margin-top:14px;overflow:hidden}
+.updcard .ubar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#7719aa,var(--p));transition:width .25s}
+.updcard .ustate{margin-top:8px;color:var(--tx2);font-size:12px}
+.updrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:var(--ctl,32px);font-size:13px;color:var(--tx2)}

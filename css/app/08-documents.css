@@ -1,0 +1,175 @@
+/* Cross-references, default-app dialog, Word docs, rulers, Properties, side by side */
+/* ---------- cross-references ---------- */
+a.xref{color:inherit;text-decoration:none;cursor:pointer;border-radius:5px;padding:0 4px 1px 3px;margin:0 1px;background:color-mix(in srgb,currentColor 9%,transparent);box-shadow:inset 0 -1.5px 0 color-mix(in srgb,currentColor 38%,transparent);transition:background-color .15s,box-shadow .15s;white-space:normal}
+a.xref::before{content:'';display:inline-block;width:.72em;height:.72em;margin-right:.28em;vertical-align:-.02em;background:currentColor;opacity:.7;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M8.5 11.5a3.2 3.2 0 004.5 0l3-3a3.2 3.2 0 00-4.5-4.5l-1 1M11.5 8.5a3.2 3.2 0 00-4.5 0l-3 3a3.2 3.2 0 004.5 4.5l1-1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M8.5 11.5a3.2 3.2 0 004.5 0l3-3a3.2 3.2 0 00-4.5-4.5l-1 1M11.5 8.5a3.2 3.2 0 00-4.5 0l-3 3a3.2 3.2 0 004.5 4.5l1-1'/%3E%3C/svg%3E") center/contain no-repeat}
+a.xref:hover{background:color-mix(in srgb,currentColor 18%,transparent);box-shadow:inset 0 -1.5px 0 currentColor}
+a.xref.broken{text-decoration:line-through;text-decoration-color:#d9534f;box-shadow:inset 0 -1.5px 0 #d9534f;background:rgba(217,83,79,.14)}
+.xanc{border-radius:3px}
+#xbadges{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.xbadge{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:11px;border:1px solid var(--g3);background:var(--card);color:var(--tx);display:grid;place-items:center;padding:0;cursor:pointer;pointer-events:auto;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:scale .16s var(--ease),background-color .15s}
+.xbadge svg{width:13px;height:13px}.xbadge:hover{scale:1.15;background:var(--g2)}
+.xflash{position:absolute;left:0;top:0;border-radius:10px;border:2px solid var(--p);background:color-mix(in srgb,var(--p) 14%,transparent);pointer-events:none;z-index:7;opacity:0}
+.xflash.dot{border-radius:50%}
+.xflash.go{animation:xflash 1.8s var(--ease) forwards}
+@keyframes xflash{0%{opacity:0;scale:1.12}12%{opacity:1;scale:1}30%{opacity:.45}48%{opacity:1}75%{opacity:.9}100%{opacity:0}}
+#xback{position:absolute;left:50%;bottom:64px;translate:-50% 0;z-index:60;display:flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 8px;border-radius:17px;border:1px solid var(--g3);background:var(--card);color:var(--tx);font:inherit;font-size:12.5px;cursor:pointer;box-shadow:var(--shadow);animation:xbackIn .22s var(--ease)}
+#xback svg{width:16px;height:16px}#xback kbd{font:inherit;font-size:11px;color:var(--tx2);border:1px solid var(--g3);border-radius:5px;padding:0 5px}
+#xback:hover{background:var(--g2)}#xback.out{opacity:0;translate:-50% 8px;transition:opacity .2s,translate .2s}
+@keyframes xbackIn{from{opacity:0;translate:-50% 10px}}
+#xprev{position:fixed;z-index:80;width:344px;background:var(--card);border:1px solid var(--g3);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px;font-size:12.5px;color:var(--tx);animation:pop .14s;pointer-events:none}
+#xprev .xph{display:flex;gap:9px;align-items:center}#xprev .xph i{width:28px;height:28px;border-radius:8px;background:var(--g1);border:1px solid var(--g2);display:grid;place-items:center;flex:none}
+#xprev .xph svg{width:15px;height:15px}#xprev .xph div{min-width:0}#xprev b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xprev small{display:block;color:var(--tx2);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xprev.bad .xph i{color:#d9534f}#xprev.bad small{white-space:normal}
+#xprev .xpc{display:block;width:320px;height:180px;border-radius:8px;border:1px solid var(--g2);margin-top:9px}
+#xprev .xpf{margin-top:7px;color:var(--tx2);font-size:11px}
+#xrPane{display:flex;flex-direction:column;height:100%;min-height:0;font-size:12.5px}
+.xseg{display:flex;gap:2px;margin:8px 8px 4px;padding:3px;border-radius:var(--r-s);background:var(--g1);border:1px solid var(--g2);flex:none}
+.xseg button{flex:1;height:26px;border:0;background:none;color:var(--tx2);font:inherit;font-size:12px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s,background-color .2s,box-shadow .2s}
+.xseg button:hover{color:var(--tx)}.xseg button.on{color:var(--tx);font-weight:600;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.28),0 0 0 1px var(--g2)}
+.xlist{flex:1;min-height:0;overflow-y:auto;padding:2px 6px 10px}
+.xhead{display:flex;align-items:center;gap:6px;margin:12px 6px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tx2)}
+.xhead span{font-weight:600;background:var(--g2);color:var(--tx);border-radius:8px;padding:0 6px;font-size:10.5px;letter-spacing:0}
+.xnote{margin:4px 6px 8px;color:var(--tx2);line-height:1.45}
+.xrow{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--tx);font:inherit;font-size:12.5px;padding:6px;border-radius:8px;cursor:pointer;transition:background-color .15s}
+.xrow:hover{background:var(--g2)}.xrow i{width:26px;height:26px;border-radius:7px;background:var(--g1);border:1px solid var(--g2);display:grid;place-items:center;flex:none}
+.xrow svg{width:14px;height:14px}.xrow span{min-width:0;flex:1}.xrow b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xrow small{display:block;color:var(--tx2);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xrow.bad i{color:#d9534f}
+#xpick{width:310px;max-height:340px;overflow-y:auto}
+#xpick .sic{width:30px;height:30px;border-radius:7px;background:var(--g1);border:1px solid var(--g2);display:grid;place-items:center;flex:none}
+#xpick .sic svg{width:15px;height:15px}#xpick b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#xpick small{display:block;color:var(--tx2);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xpick button>span:last-child{min-width:0}
+.dcard.xask{width:min(420px,calc(100vw - 32px))}
+.dcard.xask input[type=text]{width:100%;box-sizing:border-box;height:34px;border-radius:8px;border:1px solid var(--g3);background:var(--input);color:var(--tx);font:inherit;padding:0 10px;outline:none}
+.dcard.xask input[type=text]:focus{border-color:var(--p)}
+@media print{#xbadges,#xback,#xprev,.xflash{display:none!important}}
+/* ---------- Default app dialog ---------- */
+.dcard.owd{width:min(520px,calc(100vw - 32px))}
+.owd .alist label{justify-content:space-between;flex-direction:row-reverse}
+.owd .alist span{flex:1;min-width:0}
+.owd input[type=checkbox]{appearance:none;-webkit-appearance:none;width:36px;height:20px;border-radius:10px;background:var(--g3);position:relative;cursor:pointer;flex:none;margin:0;transition:background-color .2s var(--ease);outline-offset:2px}
+.owd input[type=checkbox]::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .26s var(--spring),width .16s var(--ease),background-color .2s}
+.owd input[type=checkbox]:checked{background:var(--p)}.owd input[type=checkbox]:checked::after{transform:translateX(16px);background:var(--chrome)}
+.owd input[type=checkbox]:active::after{width:21px}.owd input[type=checkbox]:checked:active::after{transform:translateX(11px)}
+.owdef{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:var(--g1);border:1px solid var(--g2);margin-bottom:14px}
+.owdef>div{flex:1;min-width:0}.owdef b{display:block}.owdef small{display:block;color:var(--tx2);margin-top:2px;line-height:1.4}.owdef small b{display:inline;color:var(--tx)}
+.owdef .btn{flex:none;white-space:nowrap}.owdef .btn:disabled{opacity:.5;cursor:default}
+/* ---------- Word documents ---------- */
+#wordLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:#000}
+#wordLayer .obj.word{pointer-events:none;will-change:transform}
+#viewport[data-tool=type] #wordLayer .obj.word{pointer-events:auto}
+#wordLayer section.docx{background:transparent!important;box-shadow:none!important;margin:0!important;box-sizing:border-box;display:flex;flex-direction:column;overflow:visible;user-select:text;-webkit-user-select:text}
+#wordLayer section.docx>article{flex:1 0 auto;outline:none;cursor:text;min-height:1em}
+#wordLayer section.docx>header,#wordLayer section.docx>footer{outline:none;cursor:text;min-height:.6em}
+#wordLayer section.docx>header:focus,#wordLayer section.docx>footer:focus{box-shadow:0 0 0 1px rgba(120,120,120,.55);border-radius:3px}
+#wordLayer .wlock{outline:1px dashed transparent;border-radius:3px;transition:outline-color .15s}
+#viewport[data-tool=type] #wordLayer .wlock:hover{outline-color:rgba(120,120,120,.6);cursor:default}
+#wordLayer ::selection{background:rgba(0,120,215,.3)}
+#wordLayer a{pointer-events:none}#wordLayer a.xref{pointer-events:auto}
+.wstage{position:absolute;left:-100000px;top:0;visibility:hidden;pointer-events:none}
+.wstage section.docx,.wprint section.docx{box-sizing:border-box;display:flex;flex-direction:column;margin:0!important;background:transparent!important;box-shadow:none!important}
+.wstage section.docx>article,.wprint section.docx>article{flex:1 0 auto}
+@media print{#wordLayer{color:#000}}
+/* page looks: a page without pictures is recoloured as a whole; on a page with pictures only the text is, so pictures keep their colours */
+#viewport.pdflook #wordLayer .obj.word.wnoimg{filter:url(#pdfLookF)}
+#viewport.pdflook #wordLayer .obj.word:not(.wnoimg) section>*:not(:has(img)),#viewport.pdflook #wordLayer .obj.word:not(.wnoimg) section>*:has(img)>*:not(:has(img)),#viewport.pdflook #wordLayer .obj.word:not(.wnoimg) section>*:has(img)>*:has(img) :is(span,a):not(:has(img)){filter:url(#pdfLookF)}
+#wordLayer .whid{display:none!important}
+#wordLayer .obj.word.wgone{display:none}
+#wordLayer [data-h]{position:relative}
+#wordLayer [data-h]::before{content:'';position:absolute;left:-17px;top:.38em;width:12px;height:12px;background:#777;opacity:0;cursor:pointer;transition:opacity .15s,rotate .18s;clip-path:polygon(15% 30%,85% 30%,50% 80%)}
+#wordLayer [data-h]:hover::before{opacity:.75}
+#wordLayer [data-h].wcol::before{opacity:.75;rotate:-90deg}
+#wordLayer [data-h].wcol::after{content:' …';opacity:.5}
+#wordLayer.wcolrz,#wordLayer.wcolrz *{cursor:col-resize!important}
+#wordLayer img.wimgsel{outline:2px solid #2f8fe0;outline-offset:1px}
+.wimgrz{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:7px;background:#fff;border:2px solid #2f8fe0;cursor:nwse-resize;z-index:8;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+#wOutline{padding:6px 6px 12px;font-size:12.5px;overflow-y:auto;height:100%;box-sizing:border-box}
+.wor{display:flex;align-items:center;gap:2px;height:28px;border-radius:7px;cursor:pointer;color:var(--tx);padding-right:6px;transition:background-color .15s}
+.wor:hover{background:var(--g2)}.wor.hid{opacity:.45}
+.wor span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.wor .tw{width:20px;height:20px;border:0;background:none;color:var(--tx2);padding:0;display:grid;place-items:center;cursor:pointer;flex:none;border-radius:5px}
+.wor .tw svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6}.wor .tw.none{visibility:hidden}.wor .tw:hover{background:var(--g3)}
+@media print{.wimgrz{display:none!important}}
+/* ---------- selection without the accent bar ---------- */
+#tree .it.on,#tree .it.ms{box-shadow:none}
+.ptab.on::before{display:none}
+/* ---------- ruler sliders ---------- */
+.rsl{display:none}
+body.sl-ruler input[type=range]{opacity:0}   /* never shown plain, not even for a moment */
+body.sl-ruler input[type=range].rsl-src{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;min-width:0!important;height:1px!important;flex:none!important;margin:0!important}
+body.sl-ruler output.rsl-out{display:none!important}
+body.sl-ruler .rsl{display:inline-block;position:relative;flex:1 1 120px;min-width:104px;max-width:100%;width:100%;height:28px;border-radius:8px;background:var(--g1);border:1px solid var(--g2);cursor:ew-resize;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;vertical-align:middle;box-sizing:border-box;transition:border-color .15s,background-color .15s}
+body.sl-ruler .rsl:hover{border-color:var(--g3)}
+body.sl-ruler .rsl:focus-visible,body.sl-ruler .rsl.typing{border-color:var(--p)}
+body.sl-ruler .rsl.off{opacity:.45;cursor:default}
+.rsl-t{position:absolute;inset:0;pointer-events:none;color:var(--tx);opacity:.8;
+  background-image:repeating-linear-gradient(90deg,currentColor 0 1.5px,transparent 1.5px 35px),repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 7px);
+  background-size:35px 12px,7px 6px;background-repeat:repeat-x;background-position:4px center;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 var(--x,50%),rgba(0,0,0,.26) var(--x,50%),rgba(0,0,0,.26) calc(100% - 10px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 var(--x,50%),rgba(0,0,0,.26) var(--x,50%),rgba(0,0,0,.26) calc(100% - 10px),transparent 100%)}
+.rsl-v{position:absolute;left:0;top:2px;height:22px;min-width:40px;padding:0 8px;box-sizing:border-box;border-radius:7px;background:var(--card);border:1px solid var(--g3);color:var(--tx);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;display:grid;place-items:center;white-space:nowrap;cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.28);transition:transform .22s var(--spring,cubic-bezier(.3,1.4,.5,1)),scale .2s var(--spring,cubic-bezier(.3,1.4,.5,1)),box-shadow .2s}
+.rsl.grab .rsl-v{transition:scale .2s,box-shadow .2s;scale:1.06;cursor:grabbing;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.rsl.typing .rsl-v{cursor:text;outline:none;user-select:text;-webkit-user-select:text;transition:none}
+.rsl.typing .rsl-v::selection,.rsl.typing .rsl-v *::selection{background:color-mix(in srgb,var(--tx) 30%,transparent)}
+.rsl-in{display:block;height:20px;min-width:2ch;max-width:14ch;box-sizing:content-box;border:0;margin:0;background:none;color:inherit;font:inherit;font-variant-numeric:tabular-nums;text-align:center;outline:none;padding:0;caret-color:var(--tx)}
+.rsl-pop{position:fixed;z-index:200;pointer-events:none;translate:-50% calc(-100% - 2px);scale:.6;opacity:0;transform-origin:50% 100%;min-width:34px;height:30px;padding:0 11px;border-radius:10px;background:var(--tx);color:var(--chrome,#1c1b1a);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;display:grid;place-items:center;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:scale .2s var(--spring,cubic-bezier(.3,1.5,.5,1)),opacity .14s,translate .2s var(--spring,cubic-bezier(.3,1.5,.5,1))}
+.rsl-pop[hidden]{display:none}
+.rsl-pop.in{scale:1;opacity:1;translate:-50% calc(-100% - 9px)}
+.rsl-pop::after{content:'';position:absolute;left:50%;bottom:-4px;width:9px;height:9px;background:inherit;translate:-50% 0;rotate:45deg;border-radius:2px}
+body.motion-off .rsl-v,body.motion-off .rsl-pop{transition:none}
+/* ---------- Properties pane ---------- */
+#ctxPane{padding:4px 10px 14px;font-size:12.5px;overflow-y:auto;height:100%;box-sizing:border-box;color:var(--tx)}
+.cxh{margin:12px 0 6px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tx2)}
+.cxr{display:flex;align-items:center;gap:8px;min-height:32px;margin:3px 0}
+.cxl{flex:0 0 74px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cxc{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cxc .rng{display:flex;align-items:center;gap:8px;flex:1;min-width:0}.cxc .rng input[type=range]{flex:1;min-width:0}.cxc .rng output{min-width:44px;text-align:right;color:var(--tx2);font-size:12px}
+.cxc select{flex:1;min-width:0;height:28px;border-radius:7px;border:1px solid var(--g3);background:var(--input);color:var(--tx);font:inherit;padding:0 6px}
+.cxseg{margin:0;flex:1;min-width:0}.cxseg button{height:24px;font-size:11.5px;padding:0 4px}
+.cxt{height:26px;padding:0 9px;border-radius:7px;border:1px solid var(--g3);background:none;color:var(--tx2);font:inherit;font-size:12px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+.cxt:hover{color:var(--tx);background:var(--g1)}.cxt.on{background:var(--g2);color:var(--tx);border-color:var(--tx2)}
+.cxsw{display:flex;gap:5px;flex-wrap:wrap}
+.cxsw button{width:20px;height:20px;border-radius:6px;border:1px solid var(--g3);padding:0;cursor:pointer;transition:scale .15s var(--ease)}
+.cxsw button:hover{scale:1.15}.cxsw button.on{outline:2px solid var(--tx);outline-offset:1px}
+.cxsw button.none{background:linear-gradient(135deg,transparent 45%,#d9534f 45% 55%,transparent 55%)}
+.cxin{flex:1;min-width:0;height:28px;border-radius:7px;border:1px solid var(--g3);background:var(--input);color:var(--tx);font:inherit;padding:0 8px;outline:none}.cxin:focus{border-color:var(--p)}
+#ctxPane .tbtn{height:26px;padding:0 9px;font-size:12px}
+#ctxPane input[type=color]{width:34px;height:24px;padding:0;border:1px solid var(--g3);border-radius:6px;background:none}
+/* ---------- text typed in place (shape text, line labels): no box around it ---------- */
+.shEd.inl{border:0;background:transparent;padding:0 6px;box-sizing:border-box;overflow:hidden;color:var(--page-tx);animation:none;border-radius:0;caret-color:currentColor}
+.shEd.inl.lbl{padding:0;white-space:nowrap;overflow:hidden}
+.shEd.inl::placeholder{color:currentColor;opacity:.4}
+/* ---------- side by side ---------- */
+#splitRow{flex:1;min-width:0;min-height:0;display:flex;position:relative}
+#splitRow>#viewport{flex:1 1 0;min-width:0}
+#splitFrame{position:relative;min-width:0;overflow:hidden;background:#1d1d1d}
+#splitFrame[hidden]{display:none}
+#splitFrame>.sgif{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent}
+#splitRow.dragging .sgif{pointer-events:none}
+#splitFrame .sgload{position:absolute;inset:0;display:none;place-items:center;color:var(--tx2);font-size:13px;z-index:2;background:#1d1d1d}
+#splitFrame.loading .sgload{display:grid}#splitFrame.loading .sgif{visibility:hidden}
+#splitBar{flex:0 0 7px;background:var(--chrome,#141413);position:relative;cursor:col-resize;z-index:9;border-left:1px solid var(--g3);border-right:1px solid var(--g3);box-sizing:border-box;transition:background-color .15s;touch-action:none}
+#splitBar[hidden]{display:none}
+#splitBar::before{content:'';position:absolute;left:50%;top:50%;width:3px;height:36px;translate:-50% -50%;border-radius:2px;background:var(--g3);transition:background-color .15s,height .2s}
+#splitBar::after{content:'';position:absolute;top:0;bottom:0;left:-4px;right:-4px}
+#splitBar:hover::before,#splitBar.drag::before{background:var(--tx2);height:56px}
+.sgchip{position:absolute;top:8px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:2px;height:26px;padding:0 4px 0 10px;border-radius:13px;background:var(--card);border:1px solid var(--g3);color:var(--tx);font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:grab;opacity:.5;transition:opacity .15s;max-width:80%;touch-action:none;user-select:none;z-index:3}
+#splitFrame:hover .sgchip,.sgchip:hover{opacity:1}
+.sgchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:4px}
+.sgchip button{width:20px;height:20px;border:0;border-radius:10px;background:none;color:var(--tx2);padding:0;display:grid;place-items:center;cursor:pointer;flex:none}
+.sgchip button:hover{background:var(--g2);color:var(--tx)}.sgchip svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#splitZone{position:absolute;top:6px;bottom:6px;width:calc(50% - 9px);border-radius:12px;border:2px dashed var(--tx2);background:color-mix(in srgb,var(--tx) 9%,transparent);pointer-events:none;z-index:30;animation:fade .12s}
+#splitZone.l{left:6px}#splitZone.r{right:6px}
+.gtab.on2{box-shadow:inset 0 -2px 0 var(--g3)}
+/* inside the second side: only the page */
+html.sidemode #tabs,html.sidemode #ribbon,html.sidemode #main,html.sidemode .pane,html.sidemode #dock,html.sidemode #tabbar,html.sidemode #brushPanel,html.sidemode .barbox,html.sidemode .pstack{display:none!important}
+html.sidemode body{background:transparent;overflow:hidden}
+html.sidemode #viewport{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;flex:none!important}
+@media print{#splitFrame,#splitBar{display:none!important}}
+/* ---------- names and numbers are typed in place: no box, just the text with a caret and a faint underline ---------- */
+input.ren,.lyrow input.ren,input.lname,input.outnum{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:inset 0 -1px 0 color-mix(in srgb,currentColor 35%,transparent)!important;color:inherit!important;font:inherit!important;padding:0!important;margin:0;height:auto!important;line-height:inherit;outline:none!important;caret-color:currentColor;-moz-appearance:textfield}
+input.lname{width:auto;min-width:8ch;max-width:100%}
+input.outnum{width:7ch;text-align:right}
+input.outnum::-webkit-outer-spin-button,input.outnum::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input.ren::placeholder,input.lname::placeholder{color:currentColor;opacity:.4}
+a.xref.editing{outline:none;cursor:text;box-shadow:inset 0 -1.5px 0 currentColor}
+a.xref.editing::before{display:none}
