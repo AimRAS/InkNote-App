@@ -315,7 +315,7 @@
     const mv = ev => {
       if (!on) {
         if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return; on = true; peekOff(true); snap = clone(st().panes);
-        const w = Math.min(c.w || r0.width, 340), h = Math.min(Math.max(c.h || 240, 180), 380); ox = Math.min(sx - r0.left, w - 40); oy = sy - r0.top;
+        const w = Math.max(180, Math.min(r0.width, innerWidth - 40)), h = Math.max(120, Math.min(r0.height, innerHeight - 40)); ox = Math.min(sx - r0.left, w - 40); oy = sy - r0.top;   // picked up as it is: same size while it moves
         document.body.append(el); el.hidden = false; el.className = 'pane float drag'; el.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + r0.left + 'px;top:' + r0.top + 'px';
         document.body.classList.add('pdrag'); prevId = id; layout(); measure();
         const M = main.getBoundingClientRect(), V = vp.getBoundingClientRect();
