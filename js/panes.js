@@ -325,7 +325,7 @@
         z('fl', V.left + 60, V.top + 60, 46, V.height - 120, 'Float'); z('fr', V.right - 106, V.top + 60, 46, V.height - 120, 'Float');
         planKey = '{"t":"stay"}';
       }
-      last = ev; el.style.left = ev.clientX - ox + 'px'; el.style.top = ev.clientY - oy + 'px';
+      last = ev; el.style.transform = 'translate3d(' + (ev.clientX - ox - r0.left) + 'px,' + (ev.clientY - oy - r0.top) + 'px,0)';   // moved on the graphics card: no repainting, so no flicker
       const x = ev.clientX, y = ev.clientY, inR = r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
       hit = zones.find(z => inR(z.getBoundingClientRect())) || null;
       zones.forEach(z => z.classList.toggle('hot', z === hit));

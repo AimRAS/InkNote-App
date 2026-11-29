@@ -173,3 +173,6 @@ html[data-theme=dark] .updcard .upri{color:#1c1b1a}
 .updcard .ubar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#7719aa,var(--p));transition:width .25s}
 .updcard .ustate{margin-top:8px;color:var(--tx2);font-size:12px}
 .updrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:var(--ctl,32px);font-size:13px;color:var(--tx2)}
+
+/* a pane being dragged rides on its own layer and is never repainted while it moves */
+.pane.float.drag{will-change:transform;transition:none!important;animation:none!important;backface-visibility:hidden}
