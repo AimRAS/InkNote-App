@@ -59,8 +59,9 @@ jobs:
         shell: pwsh
         run: |
           $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-          & $csc /nologo /target:winexe /optimize+ /platform:anycpu /out:electron/InkOverlay.exe /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll electron/inkoverlay.cs
-          if ($LASTEXITCODE -or -not (Test-Path electron/InkOverlay.exe)) { throw 'InkOverlay.exe could not be built' }
+          $src = (Resolve-Path 'electron\inkoverlay.cs').Path; $out = Join-Path (Resolve-Path 'electron').Path 'InkOverlay.exe'
+          & $csc /nologo /target:winexe /optimize+ /platform:anycpu "/out:$out" /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll $src
+          if ($LASTEXITCODE -or -not (Test-Path $out)) { throw 'InkOverlay.exe could not be built' }
 
       - name: Build InkNote Setup.exe
         if: steps.ver.outputs.skip != 'true'
