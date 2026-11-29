@@ -167,9 +167,11 @@ ipcMain.handle('claude-ask', async (e, o) => {
   const args = ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--mcp-config', mcp, '--strict-mcp-config',
     '--allowedTools', 'mcp__inknote', 'WebSearch', 'WebFetch', '--disallowedTools', 'Bash', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit', 'Read', 'Glob', 'Grep', 'Task', 'TodoWrite'];
   if (o.model) args.push('--model', String(o.model));
+  const effort = /^(low|medium|high|xhigh|max)$/.test(o.effort || '') ? o.effort : '';
+  if (effort && await effortFlag(exe)) args.push('--effort', effort);
   if (o.resume) args.push('--resume', String(o.resume)); else if (o.session) args.push('--session-id', String(o.session));
   const cmd = /\.cmd$/i.test(exe), q = a => /[\s"&|<>^]/.test(a) ? '"' + a.replace(/"/g, '""') + '"' : a;
-  let p; try { p = spawn(cmd ? q(exe) : exe, cmd ? args.map(q) : args, { cwd: work, shell: cmd, windowsHide: true, env: Object.assign({}, process.env, { CLAUDE_CODE_ENTRYPOINT: 'sdk-ts' }) }); }
+  let p; try { p = spawn(cmd ? q(exe) : exe, cmd ? args.map(q) : args, { cwd: work, shell: cmd, windowsHide: true, env: Object.assign({}, process.env, { CLAUDE_CODE_ENTRYPOINT: 'sdk-ts' }, effort ? { CLAUDE_CODE_EFFORT_LEVEL: effort } : {}) }); }
   catch (err) { return { error: String(err.message || err) }; }
   runner = p; const id = o.id; let buf = '', errTxt = '';
   p.stdout.setEncoding('utf8'); p.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue; try { sendEv({ id, ev: JSON.parse(line) }); } catch (err) { } } });
@@ -179,6 +181,26 @@ ipcMain.handle('claude-ask', async (e, o) => {
   p.stdin.on('error', () => { });
   p.stdin.end(JSON.stringify({ type: 'user', message: { role: 'user', content: String(o.prompt || '') } }) + '\n');
   return { ok: true, path: exe };
+});
+// newer Claude Code takes --effort; older ones only read CLAUDE_CODE_EFFORT_LEVEL (set as well), so ask once which it is
+let effortSeen = null;
+function effortFlag(exe) {
+  if (effortSeen) return effortSeen;
+  return effortSeen = new Promise(res => execFile(exe, ['--help'], { windowsHide: true, timeout: 15000, shell: /\.cmd$/i.test(exe) }, (err, out) => res(/--effort\b/.test(String(out || '')))));
+}
+// how much of the Claude plan is used (the 5-hour session and the week), as the Claude app shows it. Claude Code keeps
+// the sign-in in ~/.claude/.credentials.json; this is the same, unofficial address Claude Code itself asks.
+ipcMain.handle('claude-usage', async () => {
+  const dir = process.env.CLAUDE_CONFIG_DIR || path.join(require('os').homedir(), '.claude');
+  let tok = null; try { const c = JSON.parse(fs.readFileSync(path.join(dir, '.credentials.json'), 'utf8')).claudeAiOauth; tok = c && c.accessToken; } catch (e) { }
+  if (!tok) return { error: 'nologin' };
+  try {
+    const { net } = require('electron');
+    const r = await net.fetch('https://api.anthropic.com/api/oauth/usage', { headers: { Authorization: 'Bearer ' + tok, 'anthropic-beta': 'oauth-2025-04-20', 'User-Agent': 'InkNote' } });
+    if (r.status === 401 || r.status === 403) return { error: 'expired' };
+    if (!r.ok) return { error: 'HTTP ' + r.status };
+    return { ok: true, data: await r.json(), at: Date.now() };
+  } catch (e) { return { error: String(e.message || e) }; }
 });
 ipcMain.handle('claude-stop', () => { if (runner) { killTree(runner); runner = null; } return true; });
 // one-time setup: install Claude Code, or sign in, in a terminal window the user can follow

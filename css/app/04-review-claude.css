@@ -223,3 +223,43 @@ body.previewing #viewport{outline:3px solid var(--p);outline-offset:-3px}
 .clprog i.ok{background:#2e8b57}.clprog i.x{background:#c4314b}
 .clm.setup ol{margin:6px 0 4px 18px;padding:0}.clm.setup li{margin:2px 0}
 .tb td.clcell{animation:clCell 2.2s ease-out}@keyframes clCell{0%,35%{background-color:color-mix(in srgb,#d97757 38%,transparent)}100%{}}
+
+/* ---------- model, effort and usage under the box ---------- */
+.clbar .clpick,.clbar .clusage{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border:1px solid var(--g3);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;font-size:11.5px;cursor:pointer;max-width:190px;white-space:nowrap}
+.clbar .clpick span{overflow:hidden;text-overflow:ellipsis}
+.clbar .clpick svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.clbar .clpick:hover,.clbar .clusage:hover{background:var(--g2)}
+.clring{position:relative;width:14px;height:14px;border-radius:50%;flex:none;background:conic-gradient(var(--p) var(--u,0%),var(--g3) 0)}
+.clring b{position:absolute;inset:3px;border-radius:50%;background:var(--card)}
+.clring.hot{background:conic-gradient(#d9534f var(--u,0%),var(--g3) 0)}
+.clusage span{color:var(--tx2)}
+.clm.meta{align-self:flex-end;font-size:11px;color:var(--tx2);opacity:.8;padding:0 4px;margin-top:-4px;background:none!important;border:0!important}
+.clctx.items q{font-style:normal;quotes:none}
+.clctx.items span::before{content:'';display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--p);margin-right:6px;vertical-align:1px}
+@keyframes clpopIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.clpop{position:fixed;z-index:70;width:300px;max-height:70vh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--g3);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.35);padding:10px 12px 12px;font-size:12.5px;animation:clpopIn .16s var(--ease,ease-out)}
+.clpop h5{margin:6px 2px 6px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--tx2);font-weight:700}
+.clopts{display:flex;flex-direction:column;gap:2px}
+.clopt{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;text-align:left;border:0;background:none;color:var(--tx);padding:7px 8px;border-radius:9px;cursor:pointer;font:inherit}
+.clopt:hover{background:var(--g2)}
+.clopt b{font-weight:600;font-size:13px}.clopt small{grid-column:1;color:var(--tx2);font-size:11.5px}
+.clopt i{grid-row:1/3;grid-column:2;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--g3)}
+.clopt.on i{border:5px solid var(--p)}
+.clother{display:flex;gap:6px;margin:6px 2px 4px}
+.clother input{flex:1;min-width:0;height:28px;border:1px solid var(--g3);border-radius:8px;background:var(--input);color:var(--tx);padding:0 8px;font:inherit;font-size:12px}
+.clother .tbtn{height:28px;padding:0 10px;border-radius:8px}
+.cleff{display:flex;flex-wrap:wrap;gap:4px;margin:0 2px}
+.cleff button{flex:1 0 28%;height:28px;border:1px solid var(--g3);border-radius:8px;background:none;color:var(--tx);font:inherit;font-size:12px;cursor:pointer}
+.cleff button:hover{background:var(--g2)}
+.cleff button.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:600}
+html[data-theme=dark] .cleff button.on{color:#1c1b1a}
+.clnote{margin:8px 2px 0;color:var(--tx2);font-size:11.5px;line-height:1.45}
+.clnote a{color:var(--p)}
+.clurow{margin:4px 2px 12px}
+.clulab{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px}.clulab b{font-weight:600}
+.clubar{height:7px;border-radius:4px;background:var(--g2);overflow:hidden}
+.clubar i{display:block;height:100%;border-radius:4px;background:var(--p);transition:width .4s}
+.clubar.hot i{background:#d9534f}
+.clurow small{display:block;margin-top:4px;color:var(--tx2);font-size:11px}
+.cltok{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0 2px}
+.cltok span{color:var(--tx2)}.cltok b{font-weight:600;text-align:right}

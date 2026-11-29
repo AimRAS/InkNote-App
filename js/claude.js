@@ -71,10 +71,14 @@
   }
 
   // ---------- your selection, remembered while you switch to the Claude app ----------
-  let selText = null;
+  let selText = null, paneDown = 0;
+  document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#clPane')) paneDown = Date.now(); }, true);
   document.addEventListener('selectionchange', () => {
-    const s = getSelection(); if (!s.rangeCount || s.isCollapsed) return; const n = s.anchorNode, host = n && (n.nodeType === 3 ? n.parentElement : n), b = host && host.closest && host.closest('.obj.text > .body');
-    if (!b) return; const el = b.closest('.obj'); selText = { id: el.dataset.id, text: s.toString(), range: s.getRangeAt(0).cloneRange(), at: Date.now() };
+    const s = getSelection(), ae = document.activeElement, inPane = (ae && ae.closest && ae.closest('#clPane')) || Date.now() - paneDown < 500;
+    if (!s.rangeCount || s.isCollapsed) { if (selText && !inPane) selText = null; return; }   // clicked away on the page: the selection is gone
+    const n = s.anchorNode, host = n && (n.nodeType === 3 ? n.parentElement : n), b = host && host.closest && host.closest('.obj.text > .body');
+    if (!b) { if (!inPane) selText = null; return; }
+    const el = b.closest('.obj'); selText = { id: el.dataset.id, text: s.toString(), range: s.getRangeAt(0).cloneRange(), at: Date.now() };
   });
 
   // ---------- adding things (each one an undo step and a change in Review) ----------
@@ -302,8 +306,8 @@
   const A = App, $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const st = () => A.tree.settings, N = window.inkNative;
   const el = A.claudeEl = document.createElement('div'); el.id = 'clPane'; el.hidden = true;
-  el.innerHTML = '<div class="clmsgs"></div><div class="clfoot"><div class="clctx" hidden></div><div class="clin"><textarea rows="1" placeholder="Ask Claude to write, edit, explain, make a table or draw…"></textarea><button class="clsend" title="Send (Enter)"><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button></div><div class="clbar"><select class="clmodel" title="Which Claude model"><option value="">Default model</option><option value="sonnet">Sonnet (balanced)</option><option value="opus">Opus (most capable)</option><option value="haiku">Haiku (fastest)</option></select><span class="clhint" title="Shift+Enter for a new line · Esc stops">Enter to send</span></div></div>';
-  const msgs = el.querySelector('.clmsgs'), ta = el.querySelector('textarea'), sendB = el.querySelector('.clsend'), ctxEl = el.querySelector('.clctx'), modelSel = el.querySelector('.clmodel');
+  el.innerHTML = '<div class="clmsgs"></div><div class="clfoot"><div class="clctx" hidden></div><div class="clin"><textarea rows="1" placeholder="Ask Claude to write, edit, explain, make a table or draw…"></textarea><button class="clsend" title="Send (Enter)"><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button></div><div class="clbar"><button class="clpick" title="Model and effort"><span></span><svg viewBox="0 0 20 20"><path d="M6 8l4 4 4-4"/></svg></button><button class="clusage" title="Usage"><i class="clring"><b></b></i><span></span></button><span class="clhint" title="Shift+Enter for a new line · Esc stops">Enter to send</span></div></div>';
+  const msgs = el.querySelector('.clmsgs'), ta = el.querySelector('textarea'), sendB = el.querySelector('.clsend'), ctxEl = el.querySelector('.clctx'), pickB = el.querySelector('.clpick'), useB = el.querySelector('.clusage');
   const SUGG = [['Improve the writing', 'Improve the writing of the selected text: clearer and more concise, same meaning.'], ['Fix spelling and grammar', 'Fix spelling and grammar in the selected text only.'], ['Summarise this page', 'Read this page and add a short summary text box at the top-right of what is in view.'], ['Make a table', 'Turn the key information on this page into a table.'], ['Draw a diagram', 'Draw a flowchart diagram of the process described on this page.'], ['Review my work', 'Read this page and add comments where something is unclear, wrong or could be better.']];
   let chat = null, busy = false, cur = null, reqId = 0;   // chat: { session, page }, cur: the reply being written
 
@@ -345,6 +349,7 @@
       for (const b of ev.message.content || []) if (b.type === 'tool_result') stepDone(b.tool_use_id, b.is_error);
     } else if (ev.type === 'result') {
       cur.gotResult = true; if (ev.session_id) cur.chat.session = ev.session_id;
+      count(ev);
       if (ev.is_error || (ev.subtype && ev.subtype !== 'success')) { const t = String(ev.result || ev.subtype || ''); if (/log ?in|auth|api key|credential|401|unauthor/i.test(t)) return signIn(t), finish(); finish('Claude stopped: ' + esc(t.slice(0, 300))); }
       else finish();
     } else if (ev.type === 'inknote_exit') {
@@ -395,11 +400,41 @@
   // ---------- asking ----------
   const pageInfo = () => { const m = A.curPageMeta(); return 'page "' + (m.title || 'Untitled page') + '"' + (A.page.doc ? ' (a ' + (A.page.doc.sheets.some(s => s.file) ? 'PDF' : 'document') + ')' : ''); };
   function selection() { const s = A.Claude.selection && A.Claude.selection(); return s && s.text && s.text.trim() ? s : null; }
-  function showCtx() {
-    const s = selection(); ctxEl.hidden = !s; if (!s) return;
-    ctxEl.innerHTML = '<span>Selected</span><q></q><button title="Don’t use the selection">×</button>'; ctxEl.querySelector('q').textContent = s.text.length > 90 ? s.text.slice(0, 90) + '…' : s.text;
-    ctxEl.querySelector('button').onclick = () => { A.Claude.clearSelection(); showCtx(); };
+  function items() {   // the things selected on the page: boxes, tables, pictures, shapes, ink
+    const ids = new Set(); if (!A.page) return [];
+    if (A.sel) { A.sel.objs.forEach(o => ids.add(o.id)); A.sel.shapes.forEach(x => ids.add(x)); A.sel.ids.forEach(x => ids.add(x)); }
+    if (A.selObj && A.selObj.id !== 'title') ids.add(A.selObj.id);
+    try { if (A.tool === 'shape' && typeof Shapes !== 'undefined') Shapes.selected().forEach(x => ids.add(x.id)); } catch (e) { }
+    return [...ids].filter(id => id !== 'title' && A.page.objs.some(o => o.id === id) || (A.page.shapes || []).some(x => x.id === id) || A.page.strokes.some(x => x.id === id));
   }
+  const KIND = { text: ['text box', 'text boxes'], table: ['table', 'tables'], image: ['picture', 'pictures'], img: ['picture', 'pictures'], picture: ['picture', 'pictures'], code: ['code block', 'code blocks'], math: ['equation', 'equations'], file: ['file', 'files'], link: ['link', 'links'] };
+  function describe(ids) {   // "2 shapes, 1 picture"
+    const n = new Map(), add = k => n.set(k, (n.get(k) || 0) + 1);
+    for (const id of ids) {
+      const o = A.page.objs.find(x => x.id === id);
+      if (o) { add(KIND[o.type] ? o.type : '_' + o.type); continue; }
+      const sh = (A.page.shapes || []).find(x => x.id === id);
+      if (sh) { add('shape'); continue; }
+      add('ink');
+    }
+    const word = (k, c) => k === 'shape' ? (c > 1 ? 'shapes' : 'shape') : k === 'ink' ? (c > 1 ? 'ink strokes' : 'ink stroke') : k[0] === '_' ? k.slice(1) + (c > 1 ? 's' : '') : KIND[k][c > 1 ? 1 : 0];
+    return [...n].map(([k, c]) => c + ' ' + word(k, c)).join(', ');
+  }
+  let skipSig = '', lastSig = null;
+  const sigOf = () => { const s = selection(), it = items(); return s ? 't:' + s.id + ':' + s.text : it.length ? 'i:' + it.join(',') : ''; };
+  function context() {   // what the next message is about
+    const s = selection(); if (s) return { text: s };
+    const it = items(); if (it.length && sigOf() !== skipSig) return { items: it };
+    return null;
+  }
+  function showCtx() {
+    const c = context(); lastSig = sigOf(); ctxEl.hidden = !c; if (!c) return;
+    ctxEl.innerHTML = '<span>Selected</span><q></q><button title="Don’t use the selection">×</button>';
+    ctxEl.querySelector('q').textContent = c.text ? (c.text.text.length > 90 ? c.text.text.slice(0, 90) + '…' : c.text.text) : describe(c.items);
+    ctxEl.classList.toggle('items', !c.text);
+    ctxEl.querySelector('button').onclick = () => { if (c.text) A.Claude.clearSelection(); else skipSig = sigOf(); showCtx(); };
+  }
+  setInterval(() => { if (!el.hidden && el.isConnected && el.offsetParent !== null && sigOf() !== lastSig) showCtx(); }, 300);   // follows what you select on the page
   function itemsInfo(ids) {   // the selected things, described for Claude
     const out = [];
     for (const id of ids) {
@@ -415,6 +450,7 @@
     text = String(text || '').trim(); if (!text || busy) return;
     if (!N || !N.claudeAsk) return bubble('note', 'Asking Claude works in the InkNote app.');
     empty(false);
+    if (!opts.items && !opts.noSel && !opts.chat) { const c = context(); if (c && c.items) opts = Object.assign({}, opts, { items: c.items }); }
     const s = (opts.items && opts.items.length) || opts.noSel ? null : selection();
     if (!opts.chat && (!chat || chat.page !== A.page.id || !chat.started)) chat = { session: crypto.randomUUID(), page: A.page.id, started: false };
     const ch = opts.chat || chat, first = !ch.started; if (!ch.session) ch.session = crypto.randomUUID();
@@ -429,7 +465,8 @@
     busy = true; el.classList.add('working'); sendB.title = 'Stop'; sendB.innerHTML = '<svg viewBox="0 0 20 20"><rect x="5.5" y="5.5" width="9" height="9" rx="1.5"/></svg>';
     cur = { id: ++reqId, chat: ch, steps: {}, text: null, view: opts.view || null, think: bubble('step thinking', '<i class="spin"></i><span>Claude is starting…</span>') }; A.claudeView = opts.view || null;
     A.Claude.busy && A.Claude.busy('Claude is working…');
-    const r = await N.claudeAsk({ id: cur.id, prompt: lines.join('\n\n'), model: st().claudeModel || '', session: ch.started ? null : ch.session, resume: ch.started ? ch.session : null });
+    cur.model = st().claudeModel || ''; cur.t0 = Date.now();
+    const r = await N.claudeAsk({ id: cur.id, prompt: lines.join('\n\n'), model: st().claudeModel || '', effort: st().claudeEffort || '', session: ch.started ? null : ch.session, resume: ch.started ? ch.session : null });
     if (r && r.error === 'missing') { finish(); needInstall(); }
     else if (r && r.error) finish('Could not start Claude: ' + esc(r.error));
   }
@@ -439,7 +476,77 @@
   ta.addEventListener('input', grow);
   ta.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendB.click(); } if (e.key === 'Escape' && busy) stop(); });
   ta.addEventListener('focus', showCtx); document.addEventListener('selectionchange', () => { if (!el.hidden) setTimeout(showCtx, 0); });
-  modelSel.onchange = () => { st().claudeModel = modelSel.value; A.dirty(); };
+  // ---------- model and effort ----------
+  const MODELS = [['', 'Default', 'Whatever Claude Code uses for your plan'], ['claude-opus-5-5', 'Opus 5.5', 'Most capable, for hard work'], ['claude-sonnet-5-5', 'Sonnet 5.5', 'Fast and smart, for most tasks'],
+    ['claude-haiku-5-5', 'Haiku 5.5', 'Fastest, for quick edits'], ['claude-fable-5-2', 'Fable 5.2', 'Mythos tier, if your plan includes it']];
+  const OLD = { opus: 'Opus (latest)', sonnet: 'Sonnet (latest)', haiku: 'Haiku (latest)' };
+  const EFFORTS = [['', 'Auto'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['xhigh', 'Extra high'], ['max', 'Max']];
+  const modelName = v => { const m = MODELS.find(x => x[0] === v); return m ? m[1] : OLD[v] || v; };
+  function showPick() { const e = EFFORTS.find(x => x[0] === (st().claudeEffort || '')) || EFFORTS[0]; pickB.firstChild.textContent = modelName(st().claudeModel || '') + (e[0] ? ' · ' + e[1] : ''); }
+  let pop = null;
+  function closePop() { if (pop) { pop.remove(); pop = null; document.removeEventListener('pointerdown', popAway, true); } }
+  function popAway(e) { if (pop && !pop.contains(e.target) && !e.target.closest('.clpick,.clusage')) closePop(); }
+  function openPop(btn, build) {
+    const was = pop && pop.dataset.for === btn.className; closePop(); if (was) return;
+    pop = document.createElement('div'); pop.className = 'clpop'; pop.dataset.for = btn.className; build(pop); document.body.append(pop);
+    const r = btn.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left)) + 'px'; pop.style.top = Math.max(8, r.top - pop.offsetHeight - 8) + 'px';
+    document.addEventListener('pointerdown', popAway, true);
+  }
+  pickB.onclick = () => openPop(pickB, p => {
+    const cm = st().claudeModel || '', ce = st().claudeEffort || '';
+    p.innerHTML = '<h5>Model</h5><div class="clopts"></div><div class="clother"><input placeholder="Other model id, e.g. claude-opus-5-5" spellcheck="false"><button class="tbtn">Use</button></div><h5>Effort</h5><div class="cleff"></div><p class="clnote">Higher effort thinks longer and uses more of your plan.</p>';
+    const box = p.querySelector('.clopts'), list = MODELS.slice(); if (cm && !MODELS.some(m => m[0] === cm)) list.push([cm, modelName(cm), 'Your own choice']);
+    for (const [v, n, d] of list) { const b = document.createElement('button'); b.className = 'clopt' + (v === cm ? ' on' : ''); b.innerHTML = '<b></b><small></small><i></i>'; b.querySelector('b').textContent = n; b.querySelector('small').textContent = d; b.onclick = () => { st().claudeModel = v; A.dirty(); showPick(); closePop(); }; box.append(b); }
+    const inp = p.querySelector('.clother input'); inp.value = cm && !MODELS.some(m => m[0] === cm) ? cm : '';
+    const use = () => { const v = inp.value.trim(); if (!v) return; st().claudeModel = v; A.dirty(); showPick(); closePop(); };
+    p.querySelector('.clother button').onclick = use; inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') use(); if (e.key === 'Escape') closePop(); };
+    const eff = p.querySelector('.cleff');
+    for (const [v, n] of EFFORTS) { const b = document.createElement('button'); b.className = v === ce ? 'on' : ''; b.textContent = n; b.onclick = () => { st().claudeEffort = v; A.dirty(); showPick(); eff.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }; eff.append(b); }
+  });
+
+  // ---------- usage: the plan limits (as in the Claude app) and the tokens InkNote used ----------
+  const day = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'k' : String(n || 0);
+  function count(ev) {
+    const u = ev.usage || {}, n = (u.input_tokens || 0) + (u.output_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0);
+    if (!n) return;
+    const s = st(); s.claudeTok = s.claudeTok || {}; const k = day(); s.claudeTok[k] = (s.claudeTok[k] || 0) + n;
+    for (const d of Object.keys(s.claudeTok)) if (Date.now() - new Date(d + 'T00:00').getTime() > 62 * 864e5) delete s.claudeTok[d];
+    if (cur && cur.chat) cur.chat.tok = (cur.chat.tok || 0) + n; A.dirty();
+    const models = Object.keys(ev.modelUsage || {}).map(m => modelName(m.replace(/\[.*\]$/, '')));
+    bubble('meta', fmtN(n) + ' tokens' + (models.length ? ' · ' + esc(models.join(', ')) : cur && cur.model ? ' · ' + esc(modelName(cur.model)) : '') + (cur && cur.t0 ? ' · ' + Math.max(1, Math.round((Date.now() - cur.t0) / 1000)) + ' s' : ''));
+    setTimeout(loadUsage, 1500);
+  }
+  const sumDays = n => { const t = st().claudeTok || {}; let s = 0; for (let i = 0; i < n; i++) s += t[day(Date.now() - i * 864e5)] || 0; return s; };
+  let usage = null, usageAt = 0, usageErr = null;
+  async function loadUsage() {
+    if (!N || !N.claudeUsage) return;
+    const r = await N.claudeUsage(); if (r && r.ok) { usage = r.data; usageAt = r.at; usageErr = null; } else usageErr = r && r.error || 'unknown';
+    showUsage(); if (pop && pop.dataset.for === useB.className) { closePop(); useB.click(); }
+  }
+  const pct = w => w && typeof w.utilization === 'number' ? Math.max(0, Math.min(100, w.utilization)) : null;
+  function showUsage() {
+    const p = usage ? pct(usage.five_hour) : null, ring = useB.querySelector('.clring');
+    useB.querySelector('span').textContent = p == null ? fmtN(sumDays(1)) : Math.round(p) + '%';
+    ring.style.setProperty('--u', (p == null ? 0 : p) + '%'); ring.classList.toggle('hot', p != null && p >= 80);
+    useB.title = p == null ? 'Tokens InkNote used today. Click for more.' : 'Current session: ' + Math.round(p) + '% used. Click for more.';
+  }
+  function resetIn(iso) {
+    if (!iso) return ''; const t = new Date(iso).getTime(), ms = t - Date.now(); if (!(ms > 0)) return 'Resets soon';
+    if (ms < 864e5) { const h = Math.floor(ms / 36e5), m = Math.round((ms % 36e5) / 6e4); return 'Resets in ' + (h ? h + ' h ' : '') + m + ' min'; }
+    return 'Resets ' + new Date(t).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  }
+  useB.onclick = () => openPop(useB, p => {
+    let h = '<h5>Plan usage limits</h5>';
+    const row = (name, w) => { const v = pct(w); if (v == null) return ''; return '<div class="clurow"><div class="clulab"><span>' + name + '</span><b>' + Math.round(v) + '% used</b></div><div class="clubar' + (v >= 80 ? ' hot' : '') + '"><i style="width:' + v + '%"></i></div><small>' + resetIn(w.resets_at) + '</small></div>'; };
+    if (usage) {
+      h += row('Current session', usage.five_hour) + row('Weekly · all models', usage.seven_day) + row('Weekly · Opus', usage.seven_day_opus) + row('Weekly · Sonnet', usage.seven_day_sonnet);
+      h += '<p class="clnote">Updated ' + (Date.now() - usageAt < 60e3 ? 'just now' : new Date(usageAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })) + ' · <a href="#" class="clref">Refresh</a></p>';
+    } else h += '<p class="clnote">' + (usageErr === 'nologin' ? 'Sign in to Claude in this pane first.' : usageErr === 'expired' ? 'Ask Claude something once (that renews the sign-in), then refresh.' : usageErr ? 'Not available right now. ' : 'Loading… ') + ' <a href="#" class="clref">Refresh</a></p>';
+    const conv = chat && chat.tok || 0;
+    h += '<h5>Used in InkNote</h5><div class="cltok"><span>This conversation</span><b>' + fmtN(conv) + '</b><span>Today</span><b>' + fmtN(sumDays(1)) + '</b><span>Last 7 days</span><b>' + fmtN(sumDays(7)) + '</b><span>Last 30 days</span><b>' + fmtN(sumDays(30)) + '</b></div><p class="clnote">Tokens, counting everything Claude read and wrote, including cached text.</p>';
+    p.innerHTML = h; p.querySelectorAll('.clref').forEach(a => a.onclick = e => { e.preventDefault(); a.textContent = 'Refreshing…'; loadUsage(); });
+  });
   function empty(on) {
     const e = msgs.querySelector('.clempty'); if (!on) { e && e.remove(); return; }
     if (e || msgs.children.length) return;
@@ -451,14 +558,14 @@
   A.Claude.ask = ask; A.Claude.stop = stop; A.Claude.isBusy = () => busy; A.Claude.md = md;
   A.askClaude = (prompt) => {
     if (A.Panes && !A.Panes.visible('claude')) A.Panes.toggle('claude', true);
-    modelSel.value = st().claudeModel || ''; empty(true); showCtx(); setTimeout(() => { ta.focus(); grow(); }, 80);
+    showPick(); empty(true); showCtx(); setTimeout(() => { ta.focus(); grow(); }, 80); if (Date.now() - usageAt > 60e3) loadUsage();
     if (prompt) ask(prompt);
   };
   (A.paneHooks = A.paneHooks || []).push(() => { if (A.Panes && A.Panes.visible('claude')) { empty(true); showCtx(); } });
   const ready = A.onReady; A.onReady = () => {
     ready && ready();
     if (A.Panes && A.Panes.extra) { const b = document.createElement('button'); b.className = 'pbtn'; b.textContent = '+'; b.title = 'New conversation'; b.onclick = newChat; A.Panes.extra('claude', b); }
-    modelSel.value = st().claudeModel || '';
+    showPick(); showUsage(); setTimeout(loadUsage, 4000); setInterval(() => { if (!el.hidden && el.offsetParent !== null) loadUsage(); }, 5 * 60e3);
   };
 })();
 

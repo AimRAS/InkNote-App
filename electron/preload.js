@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('inkNative', {
   claudeStatus: () => ipcRenderer.invoke('claude-status'),
   claudeAsk: o => ipcRenderer.invoke('claude-ask', o),
   claudeStop: () => ipcRenderer.invoke('claude-stop'),
+  claudeUsage: () => ipcRenderer.invoke('claude-usage'),
   claudeSetup: kind => ipcRenderer.invoke('claude-setup', kind),
   claudeInstall: () => ipcRenderer.invoke('claude-install'),
   claudeTest: () => ipcRenderer.invoke('claude-test'),
