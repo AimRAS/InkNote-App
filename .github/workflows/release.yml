@@ -1,11 +1,12 @@
-# Builds "InkNote Setup.exe" and publishes it as a GitHub Release whenever a version tag (v1.2.3) is pushed.
-# Installed copies of InkNote look at the newest release and offer the update (see js/update.js).
-# To release: set "version" in package.json, write RELEASE_NOTES.md, commit, then push the tag v<version>.
+# Builds "InkNote Setup.exe" and publishes it as a GitHub Release whenever the version in package.json changes on
+# main (or by hand from the Actions tab). Installed copies of InkNote look at the newest release and offer the update
+# (see js/update.js). To release: raise "version" in package.json, write RELEASE_NOTES.md, and push to main.
 name: Release InkNote
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: [package.json, .github/workflows/release.yml]
   workflow_dispatch:
 
 permissions:
@@ -22,13 +23,19 @@ jobs:
           python-version: '3.12'
 
       - name: Check the version
+        id: ver
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          if ('${{ github.ref_type }}' -eq 'tag' -and '${{ github.ref_name }}' -ne "v$v") { throw "The tag ${{ github.ref_name }} does not match version $v in package.json" }
           "VERSION=$v" >> $env:GITHUB_ENV
+          gh release view "v$v" --repo '${{ github.repository }}' *> $null
+          if ($LASTEXITCODE -eq 0) { Write-Host "Version $v is already released: nothing to do."; "skip=true" >> $env:GITHUB_OUTPUT } else { "skip=false" >> $env:GITHUB_OUTPUT }
+          $global:LASTEXITCODE = 0
 
       - name: Get the app runtime (Electron)
+        if: steps.ver.outputs.skip != 'true'
         shell: pwsh
         run: |
           $rt = (Get-Content setup/runtime.txt -TotalCount 1).Trim()
@@ -48,9 +55,11 @@ jobs:
           $global:LASTEXITCODE = 0
 
       - name: Build InkNote Setup.exe
+        if: steps.ver.outputs.skip != 'true'
         run: python setup/make_setup.py "InkNote Setup.exe"
 
       - name: Publish the release
+        if: steps.ver.outputs.skip != 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
