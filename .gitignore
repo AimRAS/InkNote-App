@@ -1,0 +1,6 @@
+# built or downloaded by the release workflow (too big for git)
+setup/runtime-*/
+setup/runtime-*.zip
+InkNote Setup.exe
+electron.zip
+node_modules/

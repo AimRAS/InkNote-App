@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>InkNote 3.0</title>
+<link rel="icon" href="setup/icon.png">
+<!-- styles load in this order: later files override earlier ones -->
+<link rel="stylesheet" href="css/app/01-base.css">
+<link rel="stylesheet" href="css/app/02-chrome.css">
+<link rel="stylesheet" href="css/app/03-panes.css">
+<link rel="stylesheet" href="css/app/04-review-claude.css">
+<link rel="stylesheet" href="css/app/05-selection-search.css">
+<link rel="stylesheet" href="css/app/06-design-language.css">
+<link rel="stylesheet" href="css/app/07-editors.css">
+<link rel="stylesheet" href="css/app/08-documents.css">
+<link rel="stylesheet" href="css/app/09-properties.css">
+<script>/* the second side of a side-by-side view: the same app, showing only its page */
+if (/[?&]side=1\b/.test(location.search)) { window.INK_SIDE = true; document.documentElement.classList.add('sidemode'); addEventListener('error', function (e) { try { parent.postMessage({ inkSideErr: e.message || 'error' }, '*'); } catch (x) { } }); addEventListener('unhandledrejection', function (e) { try { parent.postMessage({ inkSideErr: String(e.reason && e.reason.message || e.reason) }, '*'); } catch (x) { } }); try { var N = parent.inkNative; if (N) { var o = {}; Object.keys(N).forEach(function (k) { o[k] = /^on[A-Z]/.test(k) ? function () { } : N[k]; }); window.inkNative = o; }   /* the main window keeps the listeners */ } catch (e) { } }
+</script>
+</head>
+<body>
+<script>/* open straight into the last look: no flash of the other toolbar */
+try { var u = JSON.parse(localStorage.getItem('ink.ui') || '{}'), B = document.body.classList; B.add('booting'); if (u.toolbar !== 'ribbon') B.add('rbpanes'); if (u.tiles === 'large') B.add('tiles-large'); if (u.tiles === 'icons') B.add('tiles-icons'); B.add(u.win === 'left' ? 'wbleft' : 'wbright'); if (u.motion !== 'calm' && u.motion !== 'off') B.add('motion-lively'); if (u.motion === 'off') B.add('motion-off'); if (u.sliders !== 'classic') B.add('sl-ruler'); if (u.pa && u.pa !== 'slide') B.add('pa-' + u.pa); } catch (e) { }</script>
+<nav id="tabs">
+  <div id="wbtns" class="wbl"><button data-w="close" title="Close"><svg viewBox="0 0 12 12"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg></button><button data-w="min" title="Minimize"><svg viewBox="0 0 12 12"><path d="M3 6h6"/></svg></button><button data-w="max" title="Maximize"><svg viewBox="0 0 12 12"><path d="M3.5 8.5V4.6l3.9 3.9zM8.5 3.5v3.9L4.6 3.5z"/></svg></button></div>
+  <div class="logo" title="InkNote"><svg viewBox="0 0 256 256" width="16" height="16"><path d="M62 190V110c0-30 28-44 50-33 18 9 22 27 22 44v30c0 24 15 39 38 39h6" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round"/><circle cx="200" cy="190" r="17" fill="none" stroke="currentColor" stroke-width="12"/></svg></div>
+  <button data-tab="file">File</button>
+  <button data-tab="home" class="on">Home</button>
+  <button data-tab="insert">Insert</button>
+  <button data-tab="draw">Draw</button>
+  <button data-tab="diagram">Diagram</button>
+  <button data-tab="table" id="tabTable" hidden>Table</button>
+  <button data-tab="review">Review</button>
+  <button data-tab="view">View</button>
+  <span id="crumb"></span>
+  <button id="qsBtn" title="Search tools, settings, pages and what is on the page (Ctrl+K)"><svg viewBox="0 0 20 20"><path d="M8.5 3.5a5 5 0 110 10 5 5 0 010-10zM12.5 12.5l4 4"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+  <span id="saveState">Saved</span>
+  <div id="wbtnsR"><button data-w="min" title="Minimize"><svg viewBox="0 0 12 12"><path d="M1.5 6h9"/></svg></button><button data-w="max" title="Maximize"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/></svg></button><button data-w="close" class="wx" title="Close"><svg viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button></div>
+</nav>
+<div id="ribbon">
+  <div class="rp" data-panel="file" hidden>
+    <div class="rg">
+      <button class="rb" data-act="newPage"><i data-ic="plus"></i><span>New page</span></button>
+      <button class="rb" data-act="newDoc" title="A page made of paper sheets, ready to export as a PDF"><i data-ic="doc"></i><span>New document</span></button>
+    </div>
+    <div class="rg">
+      <button class="rb" data-act="openPdf" title="Open a PDF or a Word document (.docx) to read, edit and annotate (Ctrl+O)"><i data-ic="pdf"></i><span>Open PDF / Word</span></button>
+      <button class="rb" data-act="savePdf" title="Save your changes into the PDF or Word file itself (Ctrl+S). They stay editable when you open the file in InkNote again."><i data-ic="save"></i><span>Save file</span></button>
+      <button class="rb" data-act="exportPdf" title="Save a separate PDF copy of this page"><i data-ic="export"></i><span>Export as PDF</span></button>
+      <input type="file" id="pdfFile" accept="application/pdf,.pdf,.docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+    </div>
+    <div class="rg">
+      <button class="rb" data-act="exportPg" title="Save this page and the pages inside it as a file"><i data-ic="export"></i><span>Export page</span></button>
+      <button class="rb" data-act="exportAll"><i data-ic="export"></i><span>Back up all</span></button>
+      <button class="rb" data-act="import"><i data-ic="import"></i><span>Import</span></button>
+      <input type="file" id="importFile" accept=".inknote,.json" hidden>
+    </div>
+    <div class="rg">
+      <button class="rb" data-act="addons"><i data-ic="puzzle"></i><span>Add-ons</span></button>
+      <button class="rb" data-act="defaultApp" title="Let Windows open PDF and InkNote files with InkNote, and make it the default app for them"><i data-ic="openwith"></i><span>Default app</span></button>
+    </div>
+  </div>
+  <div class="rp" data-panel="home">
+    <div class="rg">
+      <button class="rb" data-act="undo" title="Undo (Ctrl+Z)"><i data-ic="undo"></i><span>Undo</span></button>
+      <button class="rb" data-act="redo" title="Redo (Ctrl+Y)"><i data-ic="redo"></i><span>Redo</span></button>
+    </div>
+    <div class="rg col ponly">
+      <div class="combo" id="fFontBox"><input id="fFontIn" placeholder="Font" spellcheck="false" autocomplete="off" title="Type a font name or pick one. Every font installed on this PC is listed."><button class="cbtn" tabindex="-1" title="All fonts"><svg viewBox="0 0 20 20"><path d="M5.5 8l4.5 4.5L14.5 8"/></svg></button></div>
+      <div class="row"><div class="combo sm" id="fSizeBox"><input id="fSizeIn" inputmode="decimal" autocomplete="off" value="11" title="Font size in points: type any value and press Enter"><span>pt</span><button class="cbtn" tabindex="-1" title="Common sizes"><svg viewBox="0 0 20 20"><path d="M5.5 8l4.5 4.5L14.5 8"/></svg></button></div><button class="tbtn" data-tx="smaller" title="Smaller text">A−</button><button class="tbtn" data-tx="bigger" title="Larger text">A+</button></div>
+    </div>
+    <div class="rg col">
+      <div class="row">
+        <select id="fFont" title="Font"></select>
+        <select id="fSize" title="Font size"></select>
+        <select id="fBlock" title="Style">
+          <option value="p">Normal</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="sb" data-fmt="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button class="sb" data-fmt="italic" title="Italic (Ctrl+I)"><em>I</em></button>
+        <button class="sb" data-fmt="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+        <button class="sb" data-fmt="strikeThrough" title="Strikethrough"><s>S</s></button>
+        <label class="sb clr" title="Text color">A<input type="color" id="fColor" value="#e04848"></label>
+        <label class="sb clr" title="Highlight">H<input type="color" id="fHi" value="#ffe100"></label>
+        <button class="sb" data-fmt="insertUnorderedList" title="Bullets"><i data-ic="bullets"></i></button>
+        <button class="sb" data-fmt="insertOrderedList" title="Numbering"><i data-ic="numbers"></i></button>
+        <button class="sb" data-act="todo" title="To-do list"><i data-ic="check"></i></button>
+        <button class="sb" data-fmt="removeFormat" title="Clear formatting"><i data-ic="clear"></i></button>
+      </div>
+    </div>
+    <div class="rg col ponly">
+      <label>Align <select id="pAlign"><option value="justifyLeft">Left</option><option value="justifyCenter">Center</option><option value="justifyRight">Right</option><option value="justifyFull">Justify</option></select></label>
+      <div class="row"><button class="sb" data-tx="outdent" title="Decrease indent"><svg viewBox="0 0 20 20"><path d="M3 4h14M9 8h8M9 12h8M3 16h14M6 8l-3 2 3 2"/></svg></button><button class="sb" data-tx="indent" title="Increase indent"><svg viewBox="0 0 20 20"><path d="M3 4h14M9 8h8M9 12h8M3 16h14M3 8l3 2-3 2"/></svg></button><button class="sb" data-tx="subscript" title="Subscript">x<sub>2</sub></button><button class="sb" data-tx="superscript" title="Superscript">x<sup>2</sup></button><button class="sb" data-tx="upper" title="UPPERCASE">AA</button><button class="sb" data-tx="lower" title="lowercase">aa</button></div>
+      <label>Line spacing <select id="pLine"><option value="">Auto</option><option value="1">1.0</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">2.0</option><option value="2.5">2.5</option><option value="3">3.0</option></select></label>
+      <label>Space after <select id="pAfter"><option value="0">None</option><option value="6">Small</option><option value="12">Medium</option><option value="22">Large</option></select></label>
+    </div>
+    <div class="rg col ponly">
+      <label title="Write math straight into your text. Type 1/2, x^2, a_1 or \alpha and press Space: it turns into a fraction, a power, an index or the symbol. Backspace right after puts back what you typed."><input type="checkbox" id="setMathType" checked> Math as you type</label>
+      <span class="hint">Type <b>1/2</b>, <b>x^2</b>, <b>a_1</b>, <b>sqrt(x)</b> or <b>\pi</b>, then Space. Backspace undoes it.</span>
+    </div>
+    <div class="rg">
+      <button class="rb" data-act="tool" data-tool="type"><i data-ic="type"></i><span>Type</span></button>
+      <button class="rb" data-act="table"><i data-ic="table"></i><span>Table</span></button>
+      <button class="rb" data-act="equation" title="Equation (Alt+=)"><i data-ic="fx"></i><span>Equation</span></button>
+    </div>
+    <div class="rg"><span class="tip">Tip: type <kbd>/</kbd> in a text box<br>for headings, lists, tables and more</span></div>
+    <div class="rg">
+      <button class="rb" data-act="askClaude" title="Ask Claude (Ctrl+J): describe what you want; Claude does it on the page while you watch"><i data-ic="claude"></i><span>Ask Claude</span></button>
+    </div>
+  </div>
+  <div class="rp" data-panel="insert" hidden>
+    <div class="rg">
+      <button class="rb" data-act="picture"><i data-ic="image"></i><span>Picture</span></button>
+      <button class="rb" data-act="table"><i data-ic="table"></i><span>Table</span></button>
+      <button class="rb" data-act="code"><i data-ic="code"></i><span>Code box</span></button>
+      <button class="rb" data-act="equation" title="Equation (Alt+=)"><i data-ic="fx"></i><span>Equation</span></button>
+      <button class="rb" data-act="date"><i data-ic="date"></i><span>Date &amp; time</span></button>
+      <button class="rb" data-act="tool" data-tool="gap" title="Insert space: drag down from a line to push everything below it down, or sideways to push everything to its right. Drag back to remove empty space. Click again for its direction."><i data-ic="gap"></i><span>Insert space</span></button>
+      <input type="file" id="imgFile" accept="image/*" multiple hidden>
+    </div>
+    <div class="rg">
+      <button class="rb" data-act="copyLink" title="Copy a link to what is selected, or to this page when nothing is selected (Ctrl+Alt+C). Paste it into text, onto the page, or link a shape or picture to it."><i data-ic="link"></i><span>Copy link</span></button>
+      <button class="rb" data-act="insertLink" title="Put a reference to a page or an item into the text you are typing (Ctrl+Alt+K, or type [[ )"><i data-ic="xref"></i><span>Reference</span></button>
+    </div>
+    <div class="rg">
+      <button class="rb" data-act="tpl" data-tpl="flow"><i data-ic="flow"></i><span>Flowchart</span></button>
+      <button class="rb" id="btnEr" title="An ER diagram written as code: tables, keys, types and how they are linked"><i data-ic="table"></i><span>ER diagram</span></button>
+      <button class="rb" data-act="tpl" data-tpl="seq"><i data-ic="seq"></i><span>Sequence</span></button>
+      <button class="rb" data-act="tpl" data-tpl="swim"><i data-ic="swim"></i><span>Swimlanes</span></button>
+    </div>
+  </div>
+  <div class="rp" data-panel="draw" hidden>
+    <div class="rg">
+      <button class="rb" data-act="tool" data-tool="type" title="Type or select objects"><i data-ic="type"></i><span>Type</span></button>
+      <button class="rb" data-act="tool" data-tool="lasso" title="Select ink and objects"><i data-ic="lasso"></i><span>Select</span></button>
+      <button class="rb" data-act="tool" data-tool="text" title="Select PDF text to copy, highlight, underline or edit it (double-click a line to edit)"><i data-ic="textsel"></i><span>Select text</span></button>
+      <button class="rb" data-act="tool" data-tool="eraser" title="Eraser. Click again for its type and size."><i data-ic="eraser"></i><span>Eraser</span></button>
+      <button class="rb" data-act="tool" data-tool="fill" title="Fill a closed area with colour. Click again to choose the colour."><i data-ic="fill"></i><span>Fill</span></button>
+      <button class="rb" data-act="tool" data-tool="gap" title="Insert space: drag down from a line to push everything below it down, or sideways to push everything to its right. Drag back to remove empty space. Click again for its direction."><i data-ic="gap"></i><span>Insert space</span></button>
+      <button class="rb" data-act="layers" title="Layers: add, hide, lock and reorder (Ctrl+L)"><i data-ic="layers"></i><span>Layers</span></button>
+    </div>
+    <div class="rg"><div id="pens"></div><button class="rb" data-act="addPen" title="Add a new pen"><i data-ic="plus"></i><span>Add pen</span></button></div>
+    <div class="rg">
+      <button class="rb" data-act="solve" title="Lasso some handwritten math, then click here"><i data-ic="fx"></i><span>Solve ink</span></button>
+      <div class="col mini">
+        <label title="Reads handwritten math and offers the answer when you write ="><input type="checkbox" id="setMath"> Auto-solve</label>
+        <label title="Pen writes ink; a mouse click types; a mouse drag selects"><input type="checkbox" id="setAuto"> Smart pen</label>
+        <label title="Draw with a finger instead of moving the page"><input type="checkbox" id="setTouch"> Touch draws</label>
+      </div>
+      <div class="col mini">
+        <label title="Boxes (text, pictures, tables, code) move only after you select them first, so panning never drags one by mistake. With a finger: tap a box to select it, then drag it.">Move boxes <select id="selMove"><option value="touch">Select first (finger)</option><option value="all">Select first (always)</option><option value="off">Drag at once</option></select></label>
+        <label title="Smoothing: evens out small wobbles as you draw so strokes stay clean when you zoom in">Smoothing <select id="smoothInk"><option value="0">Off</option><option value="1">On</option><option value="2">Strong</option></select></label>
+        <label title="Fastest: ink follows the nib as closely as possible (predicts the next few points, skips the pen's stabilizer). Steady: uses each pen's stabilizer for calmer lines, with a little lag.">Pen response <select id="penFast"><option value="1">Fastest</option><option value="0">Steady</option></select></label>
+        <label title="How the gap between the newest pen point and the real nib is filled. Windows: Windows draws the tip itself. Predicted: InkNote draws ahead along the direction of the nib. Both: the two together. Try each and keep the one that feels closest to the nib.">Ink tip <select id="inkTip"><option value="windows">Windows</option><option value="predict">Predicted</option><option value="both">Both</option><option value="off">Off</option></select></label>
+        <label title="How far ahead of the newest pen point the predicted tip reaches, in thousandths of a second. 0 is off. Small values (1 to 4) are subtle; larger ones feel closer to the nib but overshoot on sharp turns. Click the number to type an exact value.">Prediction <span class="rng"><input type="range" id="predMs" min="0" max="20" step="0.5" value="3"><output>3 ms</output></span></label>
+        <button class="tbtn" id="penCheck" title="Shows how the pen is being handled on this PC: screen speed, pen report rate, and whether Windows is drawing the ink tip">Pen speed check</button>
+        <label title="Off: InkNote does no timing or counting while you write. On: it collects the pen numbers shown by Pen speed check."><input type="checkbox" id="setPenStats"> Measure pen</label>
+        <label title="Test feature (desktop app on Windows). A small Windows helper draws the ink under the pen directly on the screen, ahead of the page, so the line stays closer to the nib. Everything else works as before. Turn it off if anything looks wrong."><input type="checkbox" id="setNatInk"> Native ink (test)</label>
+        <label title="Draw a line, circle or box and keep the pen still for a moment at the end: it becomes a clean shape"><input type="checkbox" id="setShape"> Hold to straighten</label>
+      </div>
+    </div>
+    <div hidden>
+      <select id="erMode"><option value="stroke">Stroke eraser</option><option value="partial">Partial eraser</option></select><input type="range" id="erSize" min="4" max="120">
+      <div id="swatches"></div><input type="range" id="penSize" min="0.5" max="100" step="0.5"><output id="penSizeV"></output>
+    </div>
+  </div>
+  <div class="rp" data-panel="diagram" hidden>
+    <div class="rg">
+      <button class="rb" data-act="tool" data-tool="shape" title="Select, move and connect shapes"><i data-ic="select"></i><span>Select</span></button>
+    </div>
+    <div class="rg col"><div id="shapePal"></div><div id="myShapes"></div></div>
+    <div class="rg col mini">
+      <label>Line <select id="cRoute"><option value="elbow">Elbow</option><option value="straight">Straight</option><option value="curve">Curved</option></select>
+        <select id="cDash"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></label>
+      <label>Ends <select id="cStart" title="Start of the line"></select><span>to</span><select id="cEnd" title="End of the line"></select></label>
+      <span class="tip">Select a line: drag a small dot to bend it, drag its label along it. Double-click a bend to remove it.</span>
+    </div>
+    <div class="rg col mini">
+      <label>Fill <input type="color" id="sFill" value="#f7f7f8"> Line <input type="color" id="sStroke" value="#85858d"> Text <input type="color" id="sText" value="#1d1d20"></label>
+      <label>Border <select id="sDash" title="Border style"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></label>
+      <label>Border width <span class="rng"><input type="range" id="sBw" min="0.5" max="10" step="0.5" value="1.5"><output>1.5 px</output></span></label>
+      <label>Corners <span class="rng"><input type="range" id="sRad" min="0" max="40" step="1" value="10"><output>10 px</output></span></label>
+      <label>Opacity <span class="rng"><input type="range" id="sOp" min="10" max="100" step="5" value="100"><output>100%</output></span></label>
+      <div class="row"><button class="tbtn" data-act="shText" data-d="-1" title="Smaller text">A−</button><button class="tbtn" data-act="shText" data-d="1" title="Larger text">A+</button><button class="tbtn" id="sNoFill" title="See-through inside">No fill</button></div>
+      <div class="row"><button class="tbtn" id="sSetDef" title="New shapes will start with the look of the selected shape">Set as default</button><button class="tbtn" data-act="shReset" title="Back to the default look">Reset look</button></div>
+      <div class="row"><button class="tbtn" id="sSaveMine" title="Keep the selected shapes as a ready-made shape of your own">Save as my shape</button></div>
+      <select id="sWidth" hidden><option value="1.5">Normal</option></select>
+    </div>
+    <div class="rg col mini">
+      <div class="row"><button class="tbtn" data-act="shFront">To front</button><button class="tbtn" data-act="shBack">To back</button></div>
+      <div class="row"><button class="tbtn" data-act="shDup" title="Ctrl+D">Duplicate</button><button class="tbtn" data-act="shDel">Delete</button></div>
+    </div>
+    <div class="rg"><span class="tip">Hover a shape and drag a dot to connect.<br>Double-click to edit its text.</span></div>
+  </div>
+  <div class="rp" data-panel="table" hidden>
+    <div class="rg col mini">
+      <div class="lrow"><span>Add row</span><div class="bgrp"><button class="tbtn" data-tb="rowAbove">Above</button><button class="tbtn" data-tb="rowBelow">Below</button></div></div>
+      <div class="lrow"><span>Add column</span><div class="bgrp"><button class="tbtn" data-tb="colLeft">Left</button><button class="tbtn" data-tb="colRight">Right</button></div></div>
+      <div class="lrow"><span>Delete</span><div class="bgrp"><button class="tbtn" data-tb="delRow">Row</button><button class="tbtn" data-tb="delCol">Column</button></div></div>
+    </div>
+    <div class="rg col mini">
+      <div class="lrow"><span>Cells</span><div class="bgrp"><button class="tbtn" data-tb="merge">Merge</button><button class="tbtn" data-tb="split">Split</button></div></div>
+      <div class="lrow"><span>Align</span><div class="bgrp"><button class="tbtn" data-tb="align" data-v="left" title="Left">Left</button><button class="tbtn" data-tb="align" data-v="center" title="Center">Center</button><button class="tbtn" data-tb="align" data-v="right" title="Right">Right</button></div></div>
+      <div class="lrow"><span>Vertical</span><div class="bgrp"><button class="tbtn" data-tb="valign" data-v="top">Top</button><button class="tbtn" data-tb="valign" data-v="middle">Middle</button><button class="tbtn" data-tb="valign" data-v="bottom">Bottom</button></div></div>
+      <div class="lrow"><span>Fill</span><div class="ctl"><input type="color" id="tFill" value="#4b2d66"><button class="tbtn" data-tb="fill" data-v="">None</button></div></div>
+      <div class="lrow"><span>Text colour</span><div class="ctl"><input type="color" id="tInk" value="#c9a0e8"><button class="tbtn" data-tb="ink" data-v="">Auto</button></div></div>
+    </div>
+    <div class="rg col mini">
+      <label>Style <select id="tStyle"><option value="grid">Grid</option><option value="banded">Banded rows</option><option value="bandcol">Banded columns</option><option value="minimal">Minimal</option><option value="lines">Lines only</option><option value="solid">Solid header</option><option value="boxed">Boxed</option><option value="plain">Plain</option></select></label>
+      <div class="lrow"><span>Accent</span><div class="ctl"><input type="color" id="tAccent" value="#7719aa"><button class="tbtn" data-tb="accent" data-v="">Theme</button></div></div>
+      <label>Text size <select id="tSize"><option value="12">Small</option><option value="14">Normal</option><option value="16">Large</option><option value="18">Larger</option></select></label>
+      <label>Spacing <select id="tPad"><option value="c">Compact</option><option value="">Normal</option><option value="r">Roomy</option></select></label>
+      <label><input type="checkbox" id="tHeader"> Header row</label>
+      <label><input type="checkbox" id="tFcol"> First column</label>
+      <label><input type="checkbox" id="tTotal"> Total row</label>
+      <label><input type="checkbox" id="tRound"> Rounded corners</label>
+    </div>
+    <div class="rg col mini">
+      <div class="lrow"><span>Default look</span><div class="bgrp"><button class="tbtn" data-tb="saveDef" title="New tables will look like this one">Save</button><button class="tbtn" data-tb="useDef" title="Give this table the default look">Apply</button><button class="tbtn" data-tb="resetDef" title="Go back to the built-in default">Reset</button></div></div>
+    </div>
+    <div class="rg"><button class="rb" data-tb="delTable"><i data-ic="trash"></i><span>Delete table</span></button></div>
+    <div class="rg"><span class="tip">Drag across cells to select them.<br>Drag the lines between cells to resize.</span></div>
+  </div>
+  <div class="rp" data-panel="review" hidden>
+    <div class="rg">
+      <button class="rb" id="rbTrack" title="Track changes (Ctrl+Shift+E): mark what is added and removed so it can be accepted or rejected"><i data-ic="rvTrack"></i><span>Track changes</span></button>
+    </div>
+    <div class="rg col mini">
+      <label>Show <select class="rvMarkup" title="How changes are shown"></select></label>
+      <label title="Tint each person’s text in their colour"><input type="checkbox" class="rvAuth"> Colour text by author</label>
+      <label title="Rest the pointer on typed text to see who wrote it and when"><input type="checkbox" id="rbAuthTip" checked> Who wrote it, on hover</label>
+    </div>
+    <div class="rg">
+      <button class="rb" id="rbPrev" title="Previous change"><i data-ic="rvUp"></i><span>Previous</span></button>
+      <button class="rb" id="rbNext" title="Next change"><i data-ic="rvDown"></i><span>Next</span></button>
+      <button class="rb" id="rbAccept" title="Accept the change at the cursor (or the one picked with Next)"><i data-ic="rvCheck"></i><span>Accept</span></button>
+      <button class="rb" id="rbReject" title="Reject the change at the cursor (or the one picked with Next)"><i data-ic="rvX"></i><span>Reject</span></button>
+      <div class="sbcol"><button class="sbtn" id="rbAcceptAll"><i data-ic="rvCheck"></i><span>Accept all</span></button><button class="sbtn" id="rbRejectAll"><i data-ic="rvX"></i><span>Reject all</span></button></div>
+    </div>
+    <div class="rg">
+      <button class="rb" id="rbComment" title="New comment (Ctrl+Alt+M) on the selected text, or pinned on the page"><i data-ic="rvComment"></i><span>New comment</span></button>
+      <div class="sbcol"><label class="sbtn"><input type="checkbox" id="rbShowCmt" checked> Show comments</label><label class="sbtn" title="Hover over something with comments to read them"><input type="checkbox" id="rbHoverCmt" checked> Comments on hover</label></div>
+    </div>
+    <div class="rg">
+      <button class="rb" id="rbHistory" title="Version history (Ctrl+Alt+H)"><i data-ic="rvHistory"></i><span>Version history</span></button>
+      <button class="rb" id="rbSaveVer" title="Keep how the page looks now under a name"><i data-ic="rvSave"></i><span>Save version</span></button>
+    </div>
+    <div class="rg">
+      <button class="rb" id="rbPane" title="Review pane: changes, comments and history (Ctrl+Alt+R)"><i data-ic="rvPane"></i><span>Review pane</span></button>
+      <button class="rb" id="rbName" title="The name and colour your work carries"><i data-ic="rvPerson"></i><span>Your name</span></button>
+    </div>
+    <div class="rg">
+      <button class="rb" data-act="askClaude" title="Ask Claude (Ctrl+J): Claude works on this page while you watch; its changes show here in Claude’s name"><i data-ic="claude"></i><span>Ask Claude</span></button>
+      <div class="sbcol"><button class="sbtn" data-act="claude" title="Also let the Claude desktop app work in InkNote"><i data-ic="rvLink"></i><span>Claude app too</span></button></div>
+    </div>
+  </div>
+  <div class="rp" data-panel="view" hidden>
+    <div class="rg">
+      <button class="rb" data-act="zoomOut"><i data-ic="minus"></i><span>Zoom out</span></button>
+      <button class="rb" data-act="zoomIn"><i data-ic="plus"></i><span>Zoom in</span></button>
+      <button class="rb" data-act="zoom100"><b class="ic">1:1</b><span>100%</span></button>
+      <button class="rb" data-act="fit"><i data-ic="fit"></i><span>Fit content</span></button>
+      <button class="rb" data-act="tool" data-tool="pan" title="Drag the page (or hold Space)"><i data-ic="pan"></i><span>Pan</span></button>
+      <button class="rb" id="rbRuler" title="Rulers (Shift+R). Right-click for ruler settings."><i data-ic="ruler"></i><span>Rulers</span></button>
+    </div>
+    <div class="rg col mini">
+      <label>Canvas layout <select id="bgType"><option value="none">Plain</option><option value="lines">Ruled</option><option value="ruledm">Ruled with margin</option><option value="cornell">Cornell notes</option><option value="calli">Handwriting guide</option><option value="grid">Grid</option><option value="dots">Dots</option><option value="cross">Crosses</option><option value="iso">Isometric</option><option value="isodots">Isometric dots</option><option value="hex">Hexagons</option><option value="staff">Music staves</option></select></label>
+      <div class="row"><label>Canvas color <input type="color" id="bgColor" value="#ffffff"></label><button class="tbtn" id="btnGrid" title="Spacing, primary and secondary lines, how they follow zooming, strength and colour">Customize…</button></div>
+      <div class="row"><label title="Keep this page white, like paper, even in the dark theme"><input type="checkbox" id="pgLight"> White paper</label><button class="tbtn" data-act="addSheet" id="btnSheet">Add a sheet</button></div>
+    </div>
+    <div class="rg col mini" hidden>
+      <label>Tool panel <select id="dockMode"><option value="right">Right side</option><option value="left">Left side</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="float">Floating</option><option value="hide">Hidden</option></select></label>
+      <label>Navigator <select id="navSide"><option value="left">Left side</option><option value="right">Right side</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="float">Floating</option></select></label>
+    </div>
+    <div class="rg col mini">
+      <label title="A mouse wheel glides instead of jumping a step at a time"><input type="checkbox" id="setSmooth"> Smooth scrolling</label>
+      <label title="How sliders look: Ruler shows the value in the middle of a strip of marks that you drag left and right; Classic is a knob on a line">Sliders <select id="setSliders"><option value="ruler">Ruler</option><option value="classic">Classic</option></select></label>
+      <label title="When a picture, shape or line is selected, a Properties tab appears at the side; click it to open the pane">Properties pane <select id="setCtx"><option value="auto">When needed</option><option value="off">Off</option></select></label>
+      <label title="How things move across the app: Lively adds springy, playful motion; Calm keeps it short and quiet; Off stops it">Animations <select id="setMotion"><option value="lively">Lively</option><option value="calm">Calm</option><option value="off">Off</option></select></label>
+      <label title="How long a slid-out pane stays after the pointer leaves it">Panes hide <select id="setPeekDelay"><option value="120">Fast</option><option value="350">Normal</option><option value="900">Slow</option></select></label>
+      <label title="How a side pane appears when you open it">Panes open with <select id="setPaneAnim"><option value="slide">Slide</option><option value="fade">Fade</option><option value="zoom">Zoom</option><option value="drop">Drop</option></select></label>
+    </div>
+    <div class="rg col mini">
+      <label title="Side panes: each toolbar tab is a pane you can tuck away, dock or float like the other panes, so the middle stays for your page. Ribbon: the classic row of tabs at the top.">Toolbar <select id="setToolbar"><option value="panes">Side panes</option><option value="ribbon">Ribbon</option></select></label>
+      <label title="Tabs for the pages and PDFs you have open. Title bar: a row of tabs at the top of the window. Bar: a strip of its own that you can drag to any edge or float. Pane: a Tabs pane like Layers.">Tabs <select id="setTabs"><option value="title">Title bar</option><option value="bar">Bar</option><option value="pane">Pane</option><option value="off">Off</option></select></label>
+      <label title="Show each tab with its name, or as an icon only">Tab look <select id="setTabLook"><option value="names">Names</option><option value="icons">Icons only</option></select></label>
+      <label title="Round buttons at the top left, or Windows-style buttons at the top right">Window buttons <select id="setWinBtns"><option value="right">Windows</option><option value="left">Round</option></select></label>
+      <label title="How the buttons in the side panes look: compact rows, large tiles, or icons only">Buttons <select id="setTiles"><option value="compact">Compact</option><option value="large">Large</option><option value="icons">Icons</option></select></label>
+    </div>
+    <div class="rg">
+      <button class="rb" data-act="paneNav" title="Show or hide the navigator, the list of your pages (Ctrl+\)"><i data-ic="pagesp"></i><span>Navigator</span></button>
+      <button class="rb" data-act="paneThumbs" title="The pages of a PDF: thumbnails, go to a page, reorder (Ctrl+G)"><i data-ic="thumbs"></i><span>Pages</span></button>
+      <button class="rb" data-act="paneMarks" title="Bookmarks of a PDF (Ctrl+Shift+K)"><i data-ic="bmark"></i><span>Bookmarks</span></button>
+      <button class="rb" data-act="paneOutline" title="Headings of a Word document: jump to one, or fold it like in Word (Ctrl+Alt+O)"><i data-ic="pagesp"></i><span>Headings</span></button>
+      <button class="rb" data-act="paneRefs" title="References: what links to this page or the selected item, the links on this page, and broken links (Ctrl+Alt+B)"><i data-ic="link"></i><span>References</span></button>
+      <button class="rb" data-act="layers" title="Layers (Ctrl+L)"><i data-ic="layers"></i><span>Layers</span></button>
+      <button class="rb" data-act="layoutEd" title="Arrange the panes, the tool panel and the bars, or pick a ready-made layout"><i data-ic="layout"></i><span>Layout…</span></button>
+    </div>
+    <div class="rg">
+      <button class="rb" id="btnKeys" title="See and change keyboard shortcuts (F1)"><i data-ic="keys"></i><span>Shortcuts</span></button>
+      <div class="sbcol">
+        <button class="sbtn" data-act="theme"><i data-ic="moon"></i><span id="themeLbl">Light mode</span></button>
+        <button class="sbtn" data-act="pdfLook" title="Dark and reading looks for PDF pages that keep pictures as they are"><i data-ic="book"></i><span>Page look</span></button>
+        <button class="sbtn" data-act="accent" title="The colour used for highlights across the app"><i data-ic="palette"></i><span>Accent</span></button>
+      </div>
+      <button class="rb" data-act="full"><i data-ic="fit"></i><span>Full screen</span></button>
+    </div>
+    <div class="rg col mini" id="updGroup">
+      <label title="InkNote looks for a newer version a little after it starts and every few hours, and asks before updating">Check for updates <select id="setUpdates"><option value="auto">Automatically</option><option value="off">Only when I ask</option></select></label>
+      <div class="updrow"><span id="updVer">InkNote</span><button class="tbtn" id="updNow">Check now</button></div>
+    </div>
+  </div>
+</div>
+<div id="main">
+  <aside id="nav">
+    <div class="navhead"><span>Pages</span><button id="addRoot" title="New page">+</button></div>
+    <div class="navfind"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5l4 4"/></svg><input id="navFind" placeholder="Find a page" spellcheck="false"><button id="navFindX" title="Clear" hidden>×</button></div>
+    <div id="tree"></div>
+  </aside>
+  <div id="viewport" data-tool="type">
+    <canvas id="cBg"></canvas>
+    <div id="pdfText"></div>
+    <div id="tbox"></div>
+    <div id="layers"></div>
+    <canvas id="cFrz"></canvas>
+    <canvas id="cWet"></canvas>
+    <canvas id="cLive"></canvas>
+    <div class="zoombar"><button id="zoomLbl" data-act="zoom100" data-item="zoomPct" title="Zoom level. Click for 100%">100%</button></div>
+  </div>
+  <aside id="brushPanel" hidden></aside>
+</div>
+<div id="toast" hidden></div>
+<script src="js/controls.js"></script>
+<script src="js/store.js"></script>
+<script src="js/brush.js"></script>
+<script src="js/math.js"></script>
+<script src="js/shapes.js"></script>
+<script src="js/canvas.js"></script>
+<script src="js/table.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/pdfdoc.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/layers.js"></script>
+<script src="js/review.js"></script>
+<script src="js/history.js"></script>
+<script src="js/keys.js"></script>
+<script src="js/panes.js"></script>
+<script src="js/layoutui.js"></script>
+<script src="js/snap.js"></script>
+<script src="js/claude.js"></script>
+<script src="js/threads.js"></script>
+<script src="js/palette.js"></script>
+<script src="js/rbpanes.js"></script>
+<script src="js/textpane.js"></script>
+<script src="js/picture.js"></script>
+<script src="js/er.js"></script>
+<script src="js/shapex.js"></script>
+<script src="js/tabs.js"></script>
+<script src="js/word.js"></script>
+<script src="js/split.js"></script>
+<script src="js/sliders.js"></script>
+<script src="js/ctxpane.js"></script>
+<script src="js/ruler.js"></script>
+<script src="js/links.js"></script>
+<script src="js/openwith.js"></script>
+<script src="js/update.js"></script>
+</body>
+</html>

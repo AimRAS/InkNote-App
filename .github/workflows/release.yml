@@ -1,0 +1,60 @@
+# Builds "InkNote Setup.exe" and publishes it as a GitHub Release whenever a version tag (v1.2.3) is pushed.
+# Installed copies of InkNote look at the newest release and offer the update (see js/update.js).
+# To release: set "version" in package.json, write RELEASE_NOTES.md, commit, then push the tag v<version>.
+name: Release InkNote
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check the version
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ('${{ github.ref_type }}' -eq 'tag' -and '${{ github.ref_name }}' -ne "v$v") { throw "The tag ${{ github.ref_name }} does not match version $v in package.json" }
+          "VERSION=$v" >> $env:GITHUB_ENV
+
+      - name: Get the app runtime (Electron)
+        shell: pwsh
+        run: |
+          $rt = (Get-Content setup/runtime.txt -TotalCount 1).Trim()
+          if ($rt -notmatch '^electron-([\d.]+)-(\w+)$') { throw "setup/runtime.txt should look like electron-45.2.3-arm64" }
+          $ev = $Matches[1]; $arch = $Matches[2]; $dir = "setup/runtime-$arch"
+          Invoke-WebRequest "https://github.com/electron/electron/releases/download/v$ev/electron-v$ev-win32-$arch.zip" -OutFile electron.zip
+          Expand-Archive electron.zip -DestinationPath $dir
+          Rename-Item "$dir/electron.exe" InkNote.exe
+          # InkNote's own icon and name on the program (only looks; the build goes on if this step has trouble)
+          try {
+            npm install --no-save --no-audit --no-fund rcedit@4 | Out-Null
+            $rc = Get-ChildItem node_modules/rcedit/bin/*.exe | Sort-Object { $_.Name -notmatch 'x64' } | Select-Object -First 1
+            & $rc.FullName "$dir/InkNote.exe" --set-icon setup/inknote.ico --set-version-string ProductName InkNote --set-version-string FileDescription InkNote `
+              --set-version-string CompanyName InkNote --set-version-string OriginalFilename InkNote.exe --set-file-version $env:VERSION --set-product-version $env:VERSION
+            if ($LASTEXITCODE) { Write-Warning "rcedit exit code $LASTEXITCODE" }
+          } catch { Write-Warning "Could not set the icon: $_" }
+          $global:LASTEXITCODE = 0
+
+      - name: Build InkNote Setup.exe
+        run: python setup/make_setup.py "InkNote Setup.exe"
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: InkNote ${{ env.VERSION }}
+          body_path: RELEASE_NOTES.md
+          files: InkNote Setup.exe
+          make_latest: true

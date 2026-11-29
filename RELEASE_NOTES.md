@@ -1,0 +1,5 @@
+- Panes morph smoothly from one to the next, like the Windows taskbar previews
+- The Properties pane shows clearly that it is temporary, in your accent colour
+- Cut, copy and paste now work for boxes, shapes, pictures and ink
+- The rulers no longer cover the panes
+- New one-file installer, and InkNote now checks for updates by itself
