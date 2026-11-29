@@ -1,5 +1,5 @@
-- Panes morph smoothly from one to the next, like the Windows taskbar previews
-- The Properties pane shows clearly that it is temporary, in your accent colour
-- Cut, copy and paste now work for boxes, shapes, pictures and ink
-- The rulers no longer cover the panes
-- New one-file installer, and InkNote now checks for updates by itself
+- Claude pane: the selection chip clears when you click away, and it now shows selected shapes, pictures, tables and ink too
+- Claude pane: pick the exact model (Opus, Sonnet, Haiku, Fable) and the effort level
+- Claude pane: see your plan usage (session and weekly) and the tokens InkNote used
+- Panes keep their size while you drag them
+- The pen helper now comes with the app instead of being built on your PC
