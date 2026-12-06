@@ -1004,9 +1004,15 @@
     else if (o.type === 'text') {
       el.className = 'obj text' + (o.cover ? ' covtext' : '');
       el.innerHTML = '<div class="grip"></div><div class="body" contenteditable="true" spellcheck="false"></div><div class="rz"></div>';
-      const b = el.children[1]; b.innerHTML = o.html || '<p><br></p>';
-      b.addEventListener('input', () => { o.html = b.innerHTML; A.dirty(); });
-      b.addEventListener('focus', () => selectObj(null));
+      const b = el.children[1]; b.innerHTML = o.html || '<p><br></p>'; if (o.dir === 'rtl') b.dir = 'rtl';
+      b.addEventListener('input', () => {
+        // right-to-left boxes (Arabic…) keep their right edge and grow to the left; the first letters typed decide the box's direction
+        const d = A.Bidi && A.Bidi.boxDir(b);
+        if (d && d !== (o.dir || 'ltr')) turnBox(o, el, b, d, !o.w && (b.textContent.match(/\p{L}/gu) || []).length <= 1);
+        else { const nw = el.offsetWidth; if (o.dir === 'rtl' && !o.w && el._lw && nw !== el._lw) { o.x -= (nw - el._lw) * o.k; place(el, o); } el._lw = nw; }
+        o.html = b.innerHTML; A.dirty();
+      });
+      b.addEventListener('focus', () => { el._lw = el.offsetWidth; selectObj(null); });
       b.addEventListener('blur', e => {
         const to = e.relatedTarget; if (to && to.closest && to.closest('#ribbon,#tabs,#fxEd,#slash,#mini,.menu')) return;
         setTimeout(() => { if (isEmpty(b) && document.activeElement !== b && $('#fxEd').hidden && !document.querySelector('.menu:not(#slash)')) removeObj(o, false); }, 0);
@@ -1020,10 +1026,26 @@
     A.objDeco && A.objDeco(o, el);   // look set in the Properties pane: opacity, effects, typography, border
     return el;
   }
+  // A text box turns to read right to left (or back). Just after it was made (fresh), the side the caret started on
+  // moves to the other edge, so the text still begins where you clicked; otherwise the box stays where it is.
+  function turnBox(o, el, b, d, fresh) {
+    const w0 = el._lw || el.offsetWidth, x0 = o.x;
+    if (d === 'rtl') { o.dir = 'rtl'; b.dir = 'rtl'; } else { delete o.dir; b.removeAttribute('dir'); }
+    const w1 = el.offsetWidth;
+    if (fresh) o.x = d === 'rtl' ? x0 + (14 - w1) * o.k : x0 + (w0 - 14) * o.k;
+    place(el, o); el._lw = w1;
+  }
+  // the keyboard language changed while an empty new box waits for text: turn it to match
+  A.onTypeDir = d => {
+    const a = document.activeElement, el = a && a.classList && a.classList.contains('body') && a.closest('.obj.text'); if (!el || !isEmpty(a)) return;
+    const o = A.page.objs.find(x => x.id === el.dataset.id); if (!o || o.w || (o.dir || 'ltr') === d) return;
+    a.querySelectorAll('[dir]').forEach(n => { if (!n.dataset.dl) n.removeAttribute('dir'); });
+    turnBox(o, el, a, d, true); o.html = a.innerHTML;
+  };
   function makeTitle() {
     const m = A.curPageMeta(), el = document.createElement('div'); el.className = 'obj title'; el.dataset.id = 'title';
     el.innerHTML = '<div class="t" contenteditable="true" spellcheck="false" data-ph="Untitled page"></div><div class="d"></div>';
-    const t = el.firstChild; t.textContent = m.title || '';
+    const t = el.firstChild; t.textContent = m.title || ''; t.dir = 'auto';
     el.lastChild.textContent = new Date(A.page.created || Date.now()).toLocaleString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' });
     t.addEventListener('input', () => { m.title = t.textContent.trim(); A.renderNav(); A.dirty(); });
     t.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); t.blur(); } });
@@ -1040,7 +1062,10 @@
 
   A.createText = (sx, sy, html = '', delay = 0, noFocus) => {
     const [x, y] = toW(sx - 7, sy - 26), o = { id: uid(), type: 'text', x, y, k: 1 / cam.s, html };
-    A.page.objs = A.page.objs.concat(o); syncObjs(); positionObjs();
+    if (!html && A.typeDir && A.typeDir() === 'rtl') o.dir = 'rtl';   // typing Arabic (or another right-to-left language): the box opens to the left of the click
+    A.page.objs = A.page.objs.concat(o); syncObjs();
+    if (o.dir === 'rtl') { const el = objEl(o.id); o.x = toW(sx + 7, 0)[0] - el.offsetWidth * o.k; el._lw = el.offsetWidth; }
+    positionObjs();
     const b = objEl(o.id).querySelector('.body');
     const put = () => { b.focus(); if (html) { const s = getSelection(); s.selectAllChildren(b); s.collapseToEnd(); } };
     if (!noFocus) { if (!delay) put(); setTimeout(() => { if (document.activeElement !== b || !delay) { if (document.activeElement !== b) put(); } }, delay); }   // focused at once, so the first letters typed right after the click are not lost

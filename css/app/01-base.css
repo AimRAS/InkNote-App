@@ -325,3 +325,6 @@ html[data-theme=dark] #viewport.doc .obj.title .d{color:#b3b0ad}
 .kbtn{min-width:120px;height:26px;border:1px solid var(--g3);background:var(--input);border-radius:6px;cursor:pointer;font-size:12px}
 .kbtn:hover,.kbtn.on{border-color:var(--p)}.kbtn.on{color:var(--p)}
 .krow label{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--tx2);width:58px}
+
+/* text fields follow their own text: Arabic reads right to left */
+textarea,input:not([type]),input[type=text],input[type=search]{unicode-bidi:plaintext}

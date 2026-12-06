@@ -50,7 +50,7 @@
     const e = n.nodeType === 1 ? n : n.parentElement, cs = getComputedStyle(e), b = blockOf(n, body), bs = getComputedStyle(b);
     if (document.activeElement !== $('#fFontIn')) $('#fFontIn').value = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim();
     if (document.activeElement !== $('#fSizeIn')) $('#fSizeIn').value = Math.round(parseFloat(cs.fontSize) * .75 * 10) / 10;
-    const al = { center: 'justifyCenter', right: 'justifyRight', end: 'justifyRight', justify: 'justifyFull' }[bs.textAlign] || 'justifyLeft'; if ($('#pAlign').value !== al) $('#pAlign').value = al;
+    const al = { left: 'justifyLeft', center: 'justifyCenter', right: 'justifyRight', end: 'justifyRight', justify: 'justifyFull' }[bs.textAlign] || 'start'; if ($('#pAlign').value !== al) $('#pAlign').value = al;
     const lh = b.style.lineHeight || ''; if ($('#pLine').value !== lh && [...$('#pLine').options].some(o => o.value === lh)) $('#pLine').value = lh;
   }
 
@@ -68,7 +68,8 @@
     try { const c = document.createRange(); if (r.collapsed) { c.selectNodeContents(out[0]); c.collapse(false); } else { c.setStart(out[0], 0); c.setEnd(out[out.length - 1], out[out.length - 1].childNodes.length); } s.removeAllRanges(); s.addRange(c); } catch (e) { }
     return out;
   };
-  $('#pAlign').onchange = e => A.fmt(() => { const v = { justifyLeft: '', justifyCenter: 'center', justifyRight: 'right', justifyFull: 'justify' }[e.target.value]; blocksIn().forEach(b => { b.style.textAlign = v; }); });
+  $('#pAlign').onchange = e => A.fmt(() => { const v = { start: '', justifyLeft: 'left', justifyCenter: 'center', justifyRight: 'right', justifyFull: 'justify' }[e.target.value]; blocksIn().forEach(b => { b.style.textAlign = v; }); });
+  A.blocksIn = blocksIn;
   $('#pLine').onchange = e => A.fmt(() => blocksIn().forEach(b => { b.style.lineHeight = e.target.value; }));
   $('#pAfter').onchange = e => A.fmt(() => blocksIn().forEach(b => { b.style.marginBottom = +e.target.value ? e.target.value + 'px' : ''; }));
   const caseOf = up => A.fmt(() => { const s = getSelection(); if (!s.rangeCount || s.isCollapsed) return A.toast('Select some text first'); const t = s.toString(); document.execCommand('insertText', false, up ? t.toUpperCase() : t.toLowerCase()); });

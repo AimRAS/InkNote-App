@@ -39,5 +39,7 @@ contextBridge.exposeInMainWorld('inkNative', {
   appVersion: () => ipcRenderer.invoke('app-version'),
   updateCheck: () => ipcRenderer.invoke('update-check'),
   updateInstall: () => ipcRenderer.invoke('update-install'),
-  onUpdateProgress: fn => ipcRenderer.on('update-progress', (e, m) => fn(m))
+  onUpdateProgress: fn => ipcRenderer.on('update-progress', (e, m) => fn(m)),
+  kbLang: () => ipcRenderer.invoke('kb-lang'),
+  onKbLang: fn => ipcRenderer.on('kb-lang', (e, v) => fn(v))
 });

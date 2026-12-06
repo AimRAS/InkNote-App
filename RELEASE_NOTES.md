@@ -1,5 +1,6 @@
-- Claude pane: the selection chip clears when you click away, and it now shows selected shapes, pictures, tables and ink too
-- Claude pane: pick the exact model (Opus, Sonnet, Haiku, Fable) and the effort level
-- Claude pane: see your plan usage (session and weekly) and the tokens InkNote used
-- Panes keep their size while you drag them
-- The pen helper now comes with the app instead of being built on your PC
+- Arabic typing: each paragraph reads right to left or left to right by its first letter, and lines up on that side
+- New text boxes follow the keyboard language: with an Arabic keyboard they open to the left of the click and grow leftwards
+- Set a paragraph's direction by hand in the Text pane (Direction), or with Ctrl + right Shift / Ctrl + left Shift
+- Settings > New text: follow the keyboard, or always left to right / right to left
+- Text pane > Align now has "Normal", which follows the writing direction
+- Word documents keep right-to-left paragraphs when saved

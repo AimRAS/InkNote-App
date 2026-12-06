@@ -320,24 +320,46 @@ ipcMain.handle('assoc-settings', async () => { try { await shell.openExternal('m
 // Its source (inkoverlay.cs) is built once with the compiler that is part of Windows, so nothing is downloaded.
 let inkProc = null, inkReady = false;
 const inkTell = m => { try { if (win && !win.isDestroyed()) win.webContents.send('ink-state', m); } catch (e) { } };
-function inkBuild() {
+function inkBuild() { return helperBuild('inkoverlay.cs', 'InkOverlay'); }
+function helperBuild(srcName, name) {
   // the release build ships the helper ready-made next to this file; then nothing is built on this PC
-  const shipped = path.join(__dirname, 'InkOverlay.exe');
+  const shipped = path.join(__dirname, name + '.exe');
   if (fs.existsSync(shipped)) {
-    for (const f of ['InkOverlay.exe', 'InkOverlay.stamp', 'InkOverlay.log']) { try { fs.unlinkSync(path.join(dataDir, f)); } catch (e) { } }   // a copy built here by an earlier version
+    for (const f of [name + '.exe', name + '.stamp', name + '.log']) { try { fs.unlinkSync(path.join(dataDir, f)); } catch (e) { } }   // a copy built here by an earlier version
     return shipped;
   }
   // running from the source folder: build it once with the compiler that is part of Windows
-  const src = path.join(__dirname, 'inkoverlay.cs'), exe = path.join(dataDir, 'InkOverlay.exe'), stamp = path.join(dataDir, 'InkOverlay.stamp');
+  const src = path.join(__dirname, srcName), exe = path.join(dataDir, name + '.exe'), stamp = path.join(dataDir, name + '.stamp');
   const st = fs.statSync(src), key = st.size + ':' + Math.round(st.mtimeMs);
   if (fs.existsSync(exe) && read(stamp) === key) return exe;
   const wd = process.env.WINDIR || 'C:\\Windows'; let csc = null;
   for (const d of ['FrameworkArm64', 'Framework64', 'Framework']) { const c = path.join(wd, 'Microsoft.NET', d, 'v4.0.30319', 'csc.exe'); if (fs.existsSync(c)) { csc = c; break; } }
   if (!csc) throw new Error('the .NET Framework that comes with Windows was not found');
   try { require('child_process').execFileSync(csc, ['/nologo', '/target:winexe', '/optimize+', '/platform:anycpu', '/out:' + exe, '/r:System.dll', '/r:System.Core.dll', '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll', src], { windowsHide: true, timeout: 60000 }); }
-  catch (err) { const out = String((err.stdout || '') + (err.stderr || '')).trim(); try { fs.writeFileSync(path.join(dataDir, 'InkOverlay.log'), out || String(err)); } catch (e) { } throw new Error('the helper could not be built' + (out ? ': ' + out.split(/\r?\n/)[0] : '')); }
+  catch (err) { const out = String((err.stdout || '') + (err.stderr || '')).trim(); try { fs.writeFileSync(path.join(dataDir, name + '.log'), out || String(err)); } catch (e) { } throw new Error('the helper could not be built' + (out ? ': ' + out.split(/\r?\n/)[0] : '')); }
   fs.writeFileSync(stamp, key); return exe;
 }
+// ---------- keyboard language: new text boxes start right to left while the keyboard is set to Arabic ----------
+let kbProc = null, kbLang = 0;
+function kbStart() {
+  if (!isWin || kbProc || !win || win.isDestroyed()) return;
+  let exe; try { exe = helperBuild('kblang.cs', 'KbLang'); } catch (e) { return; }
+  const h = win.getNativeWindowHandle(), id = h.length >= 8 ? h.readBigUInt64LE(0).toString() : String(h.readUInt32LE(0));
+  let p; try { p = kbProc = spawn(exe, [id], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true }); } catch (e) { kbProc = null; return; }
+  let buf = '';
+  p.stdout.on('data', d => {
+    buf += d; let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const m = /^LANG ([0-9a-f]+)/i.exec(buf.slice(0, i).trim()); buf = buf.slice(i + 1);
+      if (m) { kbLang = parseInt(m[1], 16); try { if (win && !win.isDestroyed()) win.webContents.send('kb-lang', kbLang); } catch (e) { } }
+    }
+  });
+  const gone = () => { if (kbProc === p) kbProc = null; };
+  p.on('exit', gone); p.on('error', gone); p.stdin.on('error', () => { });
+}
+ipcMain.handle('kb-lang', () => kbLang);
+app.on('will-quit', () => { if (kbProc) { try { kbProc.kill(); } catch (e) { } } });
+
 ipcMain.handle('ink-start', async () => {
   try {
     if (!isWin) return { error: 'this works on Windows only' };
@@ -406,6 +428,6 @@ else {
   app.on('second-instance', (e, argv) => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } sendOpen(fromArgs(argv)); });
   Menu.setApplicationMenu(null);   // no browser menu, so every key combination reaches InkNote's own shortcuts
   app.whenReady().then(() => { try { const ses = require('electron').session.defaultSession; ses.setPermissionRequestHandler((wc, perm, cb) => cb(true)); ses.setPermissionCheckHandler(() => true); } catch (e) { }   // the app's own page may list installed fonts
-    bringOldPages(); createWindow(); startBridge(); sendOpen(fromArgs(process.argv)); firstAssoc(); });
+    bringOldPages(); createWindow(); startBridge(); sendOpen(fromArgs(process.argv)); firstAssoc(); setTimeout(kbStart, 1500); });
   app.on('window-all-closed', () => app.quit());
 }

@@ -92,7 +92,8 @@ try { var u = JSON.parse(localStorage.getItem('ink.ui') || '{}'), B = document.b
       </div>
     </div>
     <div class="rg col ponly">
-      <label>Align <select id="pAlign"><option value="justifyLeft">Left</option><option value="justifyCenter">Center</option><option value="justifyRight">Right</option><option value="justifyFull">Justify</option></select></label>
+      <label title="Normal follows the writing direction: left for English, right for Arabic">Align <select id="pAlign"><option value="start">Normal</option><option value="justifyLeft">Left</option><option value="justifyCenter">Center</option><option value="justifyRight">Right</option><option value="justifyFull">Justify</option></select></label>
+      <label title="Which way the paragraph reads. Automatic follows its first letter (Arabic reads right to left). Shortcut: Ctrl + right Shift for right to left, Ctrl + left Shift for left to right.">Direction <select id="pDir"><option value="auto">Automatic</option><option value="ltr">Left to right</option><option value="rtl">Right to left</option></select></label>
       <div class="row"><button class="sb" data-tx="outdent" title="Decrease indent"><svg viewBox="0 0 20 20"><path d="M3 4h14M9 8h8M9 12h8M3 16h14M6 8l-3 2 3 2"/></svg></button><button class="sb" data-tx="indent" title="Increase indent"><svg viewBox="0 0 20 20"><path d="M3 4h14M9 8h8M9 12h8M3 16h14M3 8l3 2-3 2"/></svg></button><button class="sb" data-tx="subscript" title="Subscript">x<sub>2</sub></button><button class="sb" data-tx="superscript" title="Superscript">x<sup>2</sup></button><button class="sb" data-tx="upper" title="UPPERCASE">AA</button><button class="sb" data-tx="lower" title="lowercase">aa</button></div>
       <label>Line spacing <select id="pLine"><option value="">Auto</option><option value="1">1.0</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">2.0</option><option value="2.5">2.5</option><option value="3">3.0</option></select></label>
       <label>Space after <select id="pAfter"><option value="0">None</option><option value="6">Small</option><option value="12">Medium</option><option value="22">Large</option></select></label>
@@ -149,6 +150,7 @@ try { var u = JSON.parse(localStorage.getItem('ink.ui') || '{}'), B = document.b
         <label title="Reads handwritten math and offers the answer when you write ="><input type="checkbox" id="setMath"> Auto-solve</label>
         <label title="Pen writes ink; a mouse click types; a mouse drag selects"><input type="checkbox" id="setAuto"> Smart pen</label>
         <label title="Draw with a finger instead of moving the page"><input type="checkbox" id="setTouch"> Touch draws</label>
+        <label title="Which way new text boxes start. Follow keyboard: right to left while the keyboard is set to Arabic (or another right-to-left language). Each paragraph still follows its own first letter.">New text <select id="textDir"><option value="auto">Follow keyboard</option><option value="ltr">Left to right</option><option value="rtl">Right to left</option></select></label>
       </div>
       <div class="col mini">
         <label title="Boxes (text, pictures, tables, code) move only after you select them first, so panning never drags one by mistake. With a finger: tap a box to select it, then drag it.">Move boxes <select id="selMove"><option value="touch">Select first (finger)</option><option value="all">Select first (always)</option><option value="off">Drag at once</option></select></label>
@@ -355,6 +357,7 @@ try { var u = JSON.parse(localStorage.getItem('ink.ui') || '{}'), B = document.b
 <script src="js/palette.js"></script>
 <script src="js/rbpanes.js"></script>
 <script src="js/textpane.js"></script>
+<script src="js/bidi.js"></script>
 <script src="js/picture.js"></script>
 <script src="js/er.js"></script>
 <script src="js/shapex.js"></script>

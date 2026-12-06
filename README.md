@@ -196,6 +196,8 @@ Click anywhere and type. In any text box, type **/** to open the command list: h
 
 **Equations.** Press **Alt+=** or use the Equation button, then type math the way you would say it: `x^2 + sqrt(y)/2`, `(a+b)/c`, `sum_(i=1)^n i^2`, `alpha >= 2`, `[1,2;3,4]`. The preview updates as you type and the buttons insert common symbols. **Calculate** works out a sum or solves for one unknown. Click an equation later to edit it.
 
+**Arabic and other right-to-left languages.** Each paragraph reads in the direction of its first letter, so Arabic lines read right to left and sit on the right, while English lines in the same box stay on the left. New text boxes follow the keyboard: while it is set to Arabic, a new box opens to the left of where you click and grows to the left as you type (Settings > New text can fix this to left to right or right to left). If a box starts the wrong way, the first letter you type turns it around. To set a paragraph's direction by hand, use Text pane > Direction, or press Ctrl + right Shift (right to left) or Ctrl + left Shift (left to right), as in Word. Word documents keep each paragraph's direction when saved.
+
 ## Handwritten math
 
 Turn on **Auto-solve** on the Draw tab, write a sum ending in `=` (for example `12 + 7 =`) or an equation with one unknown (`2x + 3 = 7`), and pause for a second. A small card shows what was read and the answer; **Insert** writes the answer next to your ink. You can also select any handwriting and press **Solve ink**.

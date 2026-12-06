@@ -323,7 +323,10 @@
     walk(dp); return out;
   }
   function paraProps(xd, xp, dp, st) {   // alignment and "Turn into heading" go into the paragraph, using the document's own heading styles
-    const v = dp.style.textAlign, jc = v && { left: 'left', start: 'left', center: 'center', right: 'right', end: 'right', justify: 'both' }[v];
+    const rtl = getComputedStyle(dp).direction === 'rtl', v = dp.style.textAlign;
+    if (rtl) put(prOf(xd, xp, 'pPr'), mk(xd, 'bidi', {})); else { const pr = kid(xp, 'pPr'), bd = pr && kid(pr, 'bidi'); if (bd) bd.remove(); }   // right-to-left paragraphs (Arabic) open the same way in Word
+    // in a right-to-left paragraph Word reads left/right as start/end
+    let jc = v && { left: 'left', start: 'left', center: 'center', right: 'right', end: 'right', justify: 'both' }[v]; if (rtl && (jc === 'left' || jc === 'right') && v !== 'start' && v !== 'end') jc = jc === 'left' ? 'right' : 'left';
     if (jc) put(prOf(xd, xp, 'pPr'), mk(xd, 'jc', { val: jc }));
     const m = /^H([1-6])$/.exec(dp.tagName); if (m && st.has('Heading' + m[1])) put(prOf(xd, xp, 'pPr'), mk(xd, 'pStyle', { val: 'Heading' + m[1] }));
   }

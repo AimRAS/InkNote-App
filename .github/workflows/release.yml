@@ -54,14 +54,16 @@ jobs:
           } catch { Write-Warning "Could not set the icon: $_" }
           $global:LASTEXITCODE = 0
 
-      - name: Build the pen helper (InkOverlay.exe)
+      - name: Build the Windows helpers (InkOverlay.exe, KbLang.exe)
         if: steps.ver.outputs.skip != 'true'
         shell: pwsh
         run: |
           $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-          $src = (Resolve-Path 'electron\inkoverlay.cs').Path; $out = Join-Path (Resolve-Path 'electron').Path 'InkOverlay.exe'
-          & $csc /nologo /target:winexe /optimize+ /platform:anycpu "/out:$out" /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll $src
-          if ($LASTEXITCODE -or -not (Test-Path $out)) { throw 'InkOverlay.exe could not be built' }
+          foreach ($h in @(@('inkoverlay.cs', 'InkOverlay.exe'), @('kblang.cs', 'KbLang.exe'))) {
+            $src = (Resolve-Path ('electron\' + $h[0])).Path; $out = Join-Path (Resolve-Path 'electron').Path $h[1]
+            & $csc /nologo /target:winexe /optimize+ /platform:anycpu "/out:$out" /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll $src
+            if ($LASTEXITCODE -or -not (Test-Path $out)) { throw ($h[1] + ' could not be built') }
+          }
 
       - name: Build InkNote Setup.exe
         if: steps.ver.outputs.skip != 'true'
