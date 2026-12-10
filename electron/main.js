@@ -423,11 +423,59 @@ ipcMain.handle('update-install', async e => {
   } catch (err) { try { fs.unlinkSync(file); } catch (_) { } return { error: String(err.message || err) }; }
 });
 
+// ---------- sync: pages go to a folder that OneDrive or Google Drive keeps in step between PCs ----------
+// The page reads and writes only inside "<chosen folder>\InkNote Sync"; the cloud app does the uploading.
+let syncRoot = null;
+const inSync = rel => {
+  if (!syncRoot) throw new Error('Sync is not set up');
+  const f = path.resolve(syncRoot, String(rel || '')); if (f !== syncRoot && !f.startsWith(syncRoot + path.sep)) throw new Error('Outside the sync folder');
+  return f;
+};
+ipcMain.handle('sync-places', () => {
+  const out = [], seen = new Set(), add = (name, p) => { try { if (p && !seen.has(p.toLowerCase()) && fs.statSync(p).isDirectory()) { seen.add(p.toLowerCase()); out.push({ name, path: p }); } } catch (e) { } };
+  add('OneDrive', process.env.OneDrive); add('OneDrive', process.env.OneDriveConsumer); add('OneDrive (work or school)', process.env.OneDriveCommercial);
+  if (isWin) for (const L of 'DEFGHIJKLMNOPQRSTUVWXYZ') { add('Google Drive', L + ':\\My Drive'); add('Google Drive', L + ':\\Meine Ablage'); }
+  add('Google Drive', path.join(require('os').homedir(), 'Google Drive')); add('Google Drive', path.join(require('os').homedir(), 'My Drive'));
+  add('Dropbox', path.join(require('os').homedir(), 'Dropbox'));
+  return { places: out, host: require('os').hostname(), local: path.join(dataDir, 'Sync') };
+});
+ipcMain.handle('sync-pick', async () => { const r = await dialog.showOpenDialog(win, { title: 'Choose the folder to sync with', properties: ['openDirectory', 'createDirectory'] }); return r.canceled || !r.filePaths[0] ? null : r.filePaths[0]; });
+ipcMain.handle('sync-root', (e, p) => {
+  if (!p) { syncRoot = null; p2p && p2p.rootChanged(); return { ok: true }; }
+  try {
+    const dir = path.resolve(/[\\/]InkNote Sync[\\/]?$/i.test(p) ? p : path.join(p, 'InkNote Sync'));
+    for (const d of ['', 'pages', 'files']) fs.mkdirSync(path.join(dir, d), { recursive: true });
+    syncRoot = dir; p2p && p2p.rootChanged(); return { ok: true, dir };
+  } catch (err) { return { error: String(err.message || err) }; }
+});
+ipcMain.handle('sync-list', async (e, sub) => {
+  try { const d = inSync(sub), out = []; for (const n of await fs.promises.readdir(d)) { if (/\.tmp$/i.test(n)) continue; try { const st = await fs.promises.stat(path.join(d, n)); if (st.isFile()) out.push({ n, t: Math.round(st.mtimeMs), s: st.size }); } catch (err) { } } return out; }
+  catch (err) { return { error: String(err.message || err) }; }
+});
+ipcMain.handle('sync-read', async (e, rel, text) => { try { const b = await fs.promises.readFile(inSync(rel)); return text ? b.toString('utf8') : b; } catch (err) { return null; } });
+ipcMain.handle('sync-has', async (e, rel) => { try { await fs.promises.access(inSync(rel)); return true; } catch (err) { return false; } });
+ipcMain.handle('sync-write', async (e, rel, data) => {   // written next to the file first and then swapped in, so the cloud app never uploads half a file
+  try { const f = inSync(rel), tmp = f + '.' + process.pid + '.tmp'; await fs.promises.mkdir(path.dirname(f), { recursive: true }); await fs.promises.writeFile(tmp, typeof data === 'string' ? data : Buffer.from(data)); await fs.promises.rename(tmp, f); p2p && p2p.noteOwn(String(rel)); return { ok: true }; }
+  catch (err) { return { error: String(err.message || err) }; }
+});
+ipcMain.handle('sync-del', async (e, rel) => { try { await fs.promises.unlink(inSync(rel)); } catch (err) { } return true; });
+ipcMain.handle('sync-open', () => { if (syncRoot) shell.openPath(syncRoot); return !!syncRoot; });
+// ---------- PC-to-PC: off until turned on in File > Sync (see p2p.js) ----------
+let p2p = null;
+const p2pSend = m => { try { if (win && !win.isDestroyed()) win.webContents.send(m.type === 'changed' ? 'sync-changed' : 'p2p-event', m); } catch (e) { } };
+function p2pGet() { if (!p2p) { try { p2p = require('./p2p.js')({ dataDir, getRoot: () => syncRoot, emit: p2pSend }); } catch (e) { p2p = null; } } return p2p; }
+ipcMain.handle('p2p-state', () => { const p = p2pGet(); return p ? p.state() : { error: 'not available' }; });
+ipcMain.handle('p2p-set', (e, on) => { const p = p2pGet(); return p ? p.setOn(!!on) : { error: 'not available' }; });
+ipcMain.handle('p2p-pair', (e, id) => { const p = p2pGet(); return p ? p.pairWith(String(id)) : { error: 'not available' }; });
+ipcMain.handle('p2p-confirm', (e, pid, yes) => { const p = p2pGet(); return p ? p.decide(String(pid), !!yes) : false; });
+ipcMain.handle('p2p-forget', (e, id) => { const p = p2pGet(); return p ? p.forget(String(id)) : { error: 'not available' }; });
+app.on('before-quit', () => { try { p2p && p2p.stop(); } catch (e) { } });
+
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', (e, argv) => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } sendOpen(fromArgs(argv)); });
   Menu.setApplicationMenu(null);   // no browser menu, so every key combination reaches InkNote's own shortcuts
   app.whenReady().then(() => { try { const ses = require('electron').session.defaultSession; ses.setPermissionRequestHandler((wc, perm, cb) => cb(true)); ses.setPermissionCheckHandler(() => true); } catch (e) { }   // the app's own page may list installed fonts
-    bringOldPages(); createWindow(); startBridge(); sendOpen(fromArgs(process.argv)); firstAssoc(); setTimeout(kbStart, 1500); });
+    bringOldPages(); createWindow(); startBridge(); sendOpen(fromArgs(process.argv)); firstAssoc(); setTimeout(kbStart, 1500); p2pGet(); });
   app.on('window-all-closed', () => app.quit());
 }

@@ -53,6 +53,7 @@ try { var u = JSON.parse(localStorage.getItem('ink.ui') || '{}'), B = document.b
     <div class="rg">
       <button class="rb" data-act="exportPg" title="Save this page and the pages inside it as a file"><i data-ic="export"></i><span>Export page</span></button>
       <button class="rb" data-act="exportAll"><i data-ic="export"></i><span>Back up all</span></button>
+      <button class="rb" id="syncBtn" data-act="sync" title="Keep your pages the same on your PCs"><i data-ic="sync"></i><span>Sync</span></button>
       <button class="rb" data-act="import"><i data-ic="import"></i><span>Import</span></button>
       <input type="file" id="importFile" accept=".inknote,.json" hidden>
     </div>
@@ -115,6 +116,7 @@ try { var u = JSON.parse(localStorage.getItem('ink.ui') || '{}'), B = document.b
   <div class="rp" data-panel="insert" hidden>
     <div class="rg">
       <button class="rb" data-act="picture"><i data-ic="image"></i><span>Picture</span></button>
+      <button class="rb" data-act="camera" title="Take a photo with the camera and put it on the page"><i data-ic="camera"></i><span>Camera</span></button>
       <button class="rb" data-act="table"><i data-ic="table"></i><span>Table</span></button>
       <button class="rb" data-act="code"><i data-ic="code"></i><span>Code box</span></button>
       <button class="rb" data-act="equation" title="Equation (Alt+=)"><i data-ic="fx"></i><span>Equation</span></button>
@@ -370,5 +372,7 @@ try { var u = JSON.parse(localStorage.getItem('ink.ui') || '{}'), B = document.b
 <script src="js/links.js"></script>
 <script src="js/openwith.js"></script>
 <script src="js/update.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/sync.js"></script>
 </body>
 </html>

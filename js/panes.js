@@ -316,7 +316,7 @@
       if (!on) {
         if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return; on = true; peekOff(true); snap = clone(st().panes);
         const w = Math.max(180, Math.min(r0.width, innerWidth - 40)), h = Math.max(120, Math.min(r0.height, innerHeight - 40)); ox = Math.min(sx - r0.left, w - 40); oy = sy - r0.top;   // picked up as it is: same size while it moves
-        document.body.append(el); el.hidden = false; el.className = 'pane float drag'; el.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + r0.left + 'px;top:' + r0.top + 'px';
+        if (el.parentNode !== document.body) document.body.append(el); el.hidden = false; el.className = 'pane float drag'; el.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + r0.left + 'px;top:' + r0.top + 'px';   // not moved in the page when it is already floating: that would redraw it
         document.body.classList.add('pdrag'); prevId = id; layout(); measure();
         const M = main.getBoundingClientRect(), V = vp.getBoundingClientRect();
         const z = (k, x, y, w, h, label) => { const d = document.createElement('div'); d.className = 'pzone' + (k.length > 1 ? ' beside' : ''); d.dataset.k = k; d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px'; d.textContent = label; document.body.append(d); zones.push(d); };
@@ -342,7 +342,7 @@
     const up = ev => {
       removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); removeEventListener('keydown', esc, true); if (!on) return;
       clearTimeout(pvT); zones.forEach(z => z.remove()); document.body.classList.remove('pdrag'); prevId = null;
-      restore(); if (ev) applyPlan(JSON.parse(planKey), ev); A.dirty(); layout(true, id);
+      restore(); if (ev) applyPlan(JSON.parse(planKey), ev); A.dirty(); layout();   // no opening animation: it is already on screen, it just settles where it was dropped
     };
     const esc = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); planKey = null; up(null); } };   // Esc puts it back
     addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); addEventListener('keydown', esc, true);

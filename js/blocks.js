@@ -75,6 +75,7 @@
     ['Code', 'Code box with highlighting', '</>', 'snippet program', () => A.insertCode()],
     ['Equation', 'Math formula', '∑', 'math formula latex', () => A.openEquation()],
     ['Picture', 'Insert an image', '🖼', 'image photo', () => $('#imgFile').click()],
+    ['Camera', 'Take a photo and put it here', '📷', 'photo webcam snap capture take picture', () => A.openCamera && A.openCamera()],
     ['Time', 'The time now', '🕒', 'clock now hour', () => document.execCommand('insertText', false, new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }))],
     ['Date and time', 'Today\'s date and the time now', '🗓', 'now timestamp datetime', () => document.execCommand('insertText', false, new Date().toLocaleDateString(undefined, { dateStyle: 'long' }) + ', ' + new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }))],
     ['Date', 'Today\'s date', '📅', 'today', () => document.execCommand('insertText', false, new Date().toLocaleDateString(undefined, { dateStyle: 'long' }))],

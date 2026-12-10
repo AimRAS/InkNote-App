@@ -908,7 +908,7 @@
     const [wx, wy] = toW(sx, sy), at = fn => () => { A.setTool('type'); A.nextSpot = { x: wx, y: wy, k: 1 / cam.s }; fn(); };
     const items = [['Type here', () => typeAt(x, y, sx, sy)], ['Paste', () => A.pasteAt(sx, sy)], null,
       ['Table', at(() => A.insertTable())], ['Code box', at(() => A.insertCode())], ['Equation', () => { A.setTool('type'); A.createText(sx, sy, '', 0, true); setTimeout(() => { const lo = LD.get(A.curLy().id), b = lo && lo.lo.lastElementChild && lo.lo.lastElementChild.querySelector('.body'); b && b.focus(); A.openEquation(); }, 20); }],
-      ['Picture', () => { A.nextImg = { x: sx, y: sy }; $('#imgFile').click(); }], null, ['Select all', A.selectAll], ['Fit everything in view', A.fit]];
+      ['Picture', () => { A.nextImg = { x: sx, y: sy }; $('#imgFile').click(); }], ['Camera', () => A.openCamera && A.openCamera({ x: sx, y: sy })], null, ['Select all', A.selectAll], ['Fit everything in view', A.fit]];
     if (A.pageMenuExtra) items.push(...A.pageMenuExtra(wx, wy, sx, sy));
     if (A.page.doc) items.push(null, ['Add a sheet', () => A.addSheet()], null, ...(A.docMenuItems ? A.docMenuItems(wx, wy) : []));
     A.menu(x, y, items);
